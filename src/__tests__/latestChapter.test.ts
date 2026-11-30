@@ -6,7 +6,7 @@ const chapter = (n: number): StoryChapter => ({
   storyTitle: 'Min berättelse',
   content: '…',
   newWords: [],
-  createdAt: `2026-11-${String(n).padStart(2, '0')}T10:00:00Z`,
+  createdAt: '2000-01-01T00:00:00Z',
 });
 
 describe('latestChapter', () => {
