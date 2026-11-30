@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { COGNITO, logoutUrl } from '../config';
 import { clearSession } from '../auth';
 import { getChapters, getUser, ApiError, type StoryChapter, type LearningLanguageCode } from '../api';
+import { latestChapter } from '../lib/latestChapter';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, spacing, typography } from '../theme';
 
@@ -79,61 +80,82 @@ export default function HomeScreen() {
     router.replace('/');
   };
 
+  // Latest chapter first, so the home card can deep-link straight into it.
+  const latest = chapters ? latestChapter(chapters) : null;
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t('home.title')}</Text>
-      {learningLanguage && (
-        <Text style={styles.subtitle}>
-          {t('home.learning', { language: learningNames[learningLanguage] })}
-        </Text>
-      )}
-
-      {error ? (
-        <Text style={styles.error}>{t('home.loadError', { error })}</Text>
-      ) : learningLanguage === undefined ? (
-        <ActivityIndicator color={colors.blue} />
-      ) : learningLanguage === null ? (
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{t('home.chooseLanguageTitle')}</Text>
-          <Text style={styles.cardText}>{t('home.chooseLanguageText')}</Text>
-        </Card>
-      ) : chapters === null ? (
-        <ActivityIndicator color={colors.blue} />
-      ) : chapters.length === 0 ? (
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{t('home.emptyTitle')}</Text>
-          <Text style={styles.cardText}>{t('home.emptyText')}</Text>
-        </Card>
-      ) : (
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{t('home.chapter', { count: chapters.length })}</Text>
-          <Text style={styles.cardText}>
-            {chapters.length === 1 ? t('home.oneChapter') : t('home.manyChapters', { count: chapters.length })}
+    // ScrollView + footer in normal flow: with large system text the
+    // content grows past one screen and must scroll instead of overlapping
+    // the footer (which used to be absolutely positioned at the bottom).
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.scrollContent, { paddingBottom: insets.bottom + spacing.m }]}
+    >
+      <View style={styles.container}>
+        <Text style={styles.title}>{t('home.title')}</Text>
+        {learningLanguage && (
+          <Text style={styles.subtitle}>
+            {t('home.learning', { language: learningNames[learningLanguage] })}
           </Text>
-        </Card>
-      )}
-
-      <View style={styles.actions}>
-        {learningLanguage === null ? (
-          <PrimaryButton title={t('home.chooseLanguage')} onPress={() => router.push('/settings')} />
-        ) : (
-          <>
-            <PrimaryButton
-              title={t('home.addResources')}
-              disabled={chapters === null}
-              onPress={() => router.push('/capture')}
-            />
-            <PrimaryButton
-              title={t('home.chapters')}
-              variant="blue"
-              disabled={!chapters || chapters.length === 0}
-              onPress={() => router.push('/chapters')}
-            />
-          </>
         )}
+
+        {error ? (
+          <Text style={styles.error}>{t('home.loadError', { error })}</Text>
+        ) : learningLanguage === undefined ? (
+          <ActivityIndicator color={colors.blue} />
+        ) : learningLanguage === null ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>{t('home.chooseLanguageTitle')}</Text>
+            <Text style={styles.cardText}>{t('home.chooseLanguageText')}</Text>
+          </Card>
+        ) : chapters === null ? (
+          <ActivityIndicator color={colors.blue} />
+        ) : chapters.length === 0 ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>{t('home.emptyTitle')}</Text>
+            <Text style={styles.cardText}>{t('home.emptyText')}</Text>
+          </Card>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('home.chapters')}
+            onPress={() => latest && router.push(`/chapter/${latest.chapterNumber}`)}
+            style={({ pressed }) => [pressed && styles.cardPressed]}
+          >
+            <Card style={styles.card}>
+              <View style={styles.cardHeader}>
+                <Text style={styles.cardTitle}>{t('home.chapter', { count: chapters.length })}</Text>
+                <Text style={styles.chevron}>›</Text>
+              </View>
+              <Text style={styles.cardText}>
+                {chapters.length === 1 ? t('home.oneChapter') : t('home.manyChapters', { count: chapters.length })}
+              </Text>
+            </Card>
+          </Pressable>
+        )}
+
+        <View style={styles.actions}>
+          {learningLanguage === null ? (
+            <PrimaryButton title={t('home.chooseLanguage')} onPress={() => router.push('/settings')} />
+          ) : (
+            <>
+              <PrimaryButton
+                title={t('home.addResources')}
+                disabled={chapters === null}
+                onPress={() => router.push('/capture')}
+              />
+              <PrimaryButton
+                title={t('home.chapters')}
+                variant="blue"
+                disabled={!chapters || chapters.length === 0}
+                onPress={() => router.push('/chapters')}
+              />
+            </>
+          )}
+        </View>
       </View>
 
-      <View style={[styles.footer, { marginBottom: insets.bottom + spacing.m }]}>
+      <View style={styles.footer}>
         <PrimaryButton
           title={t('home.settings')}
           variant="ghost"
@@ -142,33 +164,55 @@ export default function HomeScreen() {
         />
         <PrimaryButton title={t('home.signOut')} variant="ghost" onPress={signOut} />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scroll: {
     flex: 1,
     backgroundColor: colors.surfaceTint,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    padding: spacing.l,
+  },
+  container: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.l,
     gap: spacing.s,
   },
   title: {
     ...typography.h1,
+    textAlign: 'center',
   },
   subtitle: {
     ...typography.bodyMuted,
     fontWeight: '700',
+    textAlign: 'center',
   },
   card: {
     marginTop: spacing.l,
     width: '100%',
     maxWidth: 360,
   },
+  cardPressed: {
+    transform: [{ translateY: 2 }],
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.s,
+  },
   cardTitle: {
     ...typography.h2,
+    flexShrink: 1,
+  },
+  chevron: {
+    ...typography.h2,
+    color: colors.blue,
   },
   cardText: {
     ...typography.bodyMuted,
@@ -181,10 +225,10 @@ const styles = StyleSheet.create({
     gap: spacing.m,
   },
   footer: {
-    position: 'absolute',
-    bottom: spacing.xxl,
     flexDirection: 'row',
+    justifyContent: 'center',
     gap: spacing.s,
+    marginTop: spacing.l,
   },
   settingsButton: {
     minHeight: 48,
