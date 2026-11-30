@@ -95,7 +95,7 @@ export default function SignInScreen() {
       {/* Hero on a floating card, like every other screen's content. */}
       <Card style={styles.card}>
         <Image
-          source={require('../../assets/branding/apple/icon.png')}
+          source={require('../../assets/branding/app/icon.png')}
           style={styles.badge}
         />
         <Text style={styles.title}>Vocabula</Text>
