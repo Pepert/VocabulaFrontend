@@ -5,7 +5,7 @@
     "scheme": "vocabula",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/branding/apple/icon.png",
+    "icon": "./assets/branding/app/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -22,14 +22,14 @@
       ],
       "adaptiveIcon": {
         "backgroundColor": "#EFF7E6",
-        "foregroundImage": "./assets/branding/google/android-icon-foreground.png",
-        "backgroundImage": "./assets/branding/google/android-icon-background.png",
-        "monochromeImage": "./assets/branding/google/android-icon-monochrome.png"
+        "foregroundImage": "./assets/branding/app/android-icon-foreground.png",
+        "backgroundImage": "./assets/branding/app/android-icon-background.png",
+        "monochromeImage": "./assets/branding/app/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/branding/apple/favicon.png"
+      "favicon": "./assets/branding/app/favicon.png"
     },
     "plugins": [
       "expo-secure-store",
@@ -46,7 +46,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#EFF7E6",
-          "image": "./assets/branding/apple/splash-icon.png",
+          "image": "./assets/branding/app/splash-icon.png",
           "imageWidth": 240,
           "resizeMode": "contain"
         }

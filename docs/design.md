@@ -69,8 +69,9 @@ the root layout before any screen renders.
   language and the UI language each form a group of option rows, and the
   active one uses a green radio dot. The sign-in page uses compact pill
   buttons for its EN/FR language selector. The sign-in page follows the
-  charter too: tint background, hero (badge, title, tagline, language
-  pills) on a floating white card, full-width primary action below. Home shows the active learned
+  charter too: tint background, hero (app icon as a rounded badge, title,
+  tagline, language pills) on a floating white card, full-width primary
+  action below. Home shows the active learned
   language under the title, and replaces the action buttons with a
   single "Choose a language" card-button until one is picked.
 - Capture review (`src/app/capture.tsx` + `src/lib/photoSelection.ts`) -
@@ -96,17 +97,20 @@ background. Two sparkles carry the product's color code from the chapter
 reader: **green bottom-left** = vocabulary from the user's notebook,
 **blue top-right** = vocabulary introduced by the story (`#1CB0F6`).
 
-- Master artwork (1254x1254, background baked in):
-  `Resources/vocabula-design-tmp/Open Green Book with Sparkles.png`.
-- Derived assets: `assets/branding/apple/icon.png` 1024 full-bleed (iOS/web
-  source of truth), `assets/branding/apple/favicon.png` 48,
-  `assets/branding/apple/splash-icon.png` 1024 transparent (wired through the
-  `expo-splash-screen` plugin in `app.json`: tint background, `imageWidth`
-  240, `contain`), and `assets/branding/google/android-icon-{foreground,
-  background,monochrome}.png` for the Android adaptive icon (foreground has
-  the glyph inside the 66% safe circle on transparent; background is solid
-  `#EFF7E6`, matching `app.json` `adaptiveIcon.backgroundColor`; monochrome
-  is single-color `#3C3C3C` for themed icons).
+- Master artwork (1254x1254, background baked in): **`assets/branding/logo.png`**
+  — the one file to replace to rebrand; a `derive-assets` script regenerates
+  everything under `app/` and `store/` from it.
+- App assets referenced by `app.json` live in `assets/branding/app/`:
+  `icon.png` 1024 full-bleed (iOS/web source of truth), `favicon.png` 48,
+  `splash-icon.png` 1024 transparent (wired through the `expo-splash-screen`
+  plugin: tint background, `imageWidth` 240, `contain`), and
+  `android-icon-{foreground,background,monochrome}.png` for the Android
+  adaptive icon (foreground has the glyph inside the 66% safe circle on
+  transparent; background is solid `#EFF7E6`, matching `app.json`
+  `adaptiveIcon.backgroundColor`; monochrome is single-color `#3C3C3C`).
+- Store-listing assets (Play icon 512, feature graphic) live in
+  `assets/branding/store/`; Cognito hosted-UI assets in `assets/branding/cognito/`
+  (see `docs/cognito-branding.md`).
 
 ## Not yet decided (future)
 
