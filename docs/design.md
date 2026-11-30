@@ -73,7 +73,14 @@ the root layout before any screen renders.
   tagline, language pills) on a floating white card, full-width primary
   action below. Home shows the active learned
   language under the title, and replaces the action buttons with a
-  single "Choose a language" card-button until one is picked.
+  single "Choose a language" card-button until one is picked. Home scrolls
+  as a whole (ScrollView) with the settings/sign-out footer in normal flow
+  below the actions — never absolutely positioned — so large system text
+  (Dynamic Type) grows the content instead of overlapping the footer. Once
+  at least one chapter exists, the summary card is tappable (chevron › on
+  the right, pressed state nudges down) and deep-links to the latest
+  chapter `/chapter/[number]`; `latestChapter` in `src/lib/latestChapter.ts`
+  picks it by highest chapter number and is unit-tested.
 - Capture review (`src/app/capture.tsx` + `src/lib/photoSelection.ts`) -
   a "Your pages" step between picking and uploading: thumbnails with a red
   × badge for removal, a bold "3 of 10 photos" counter, and the standard

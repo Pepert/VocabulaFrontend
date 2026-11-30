@@ -136,7 +136,7 @@ describe('getChapters', () => {
             storyTitle: 'En morgon',
             content: 'Hej!',
             newWords: [],
-            createdAt: '2026-11-04T09:00:00Z',
+            createdAt: '2000-01-01T00:00:00Z',
           },
           {
             chapterNumber: 2,
@@ -144,7 +144,7 @@ describe('getChapters', () => {
             title: 'Nya vänner',
             content: 'Hej igen!',
             newWords: [{ word: 'igen', definition: 'again' }],
-            createdAt: '2026-11-05T09:00:00Z',
+            createdAt: '2000-01-01T00:00:00Z',
           },
         ],
       })
