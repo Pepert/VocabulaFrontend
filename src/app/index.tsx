@@ -1,7 +1,7 @@
 import { exchangeCodeAsync, makeRedirectUri, useAutoDiscovery, useAuthRequest } from 'expo-auth-session';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { COGNITO, cognitoLangExtraParams } from '../config';
 import { loadSession, saveSession } from '../auth';
@@ -94,9 +94,10 @@ export default function SignInScreen() {
     <View style={styles.container}>
       {/* Hero on a floating card, like every other screen's content. */}
       <Card style={styles.card}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>V</Text>
-        </View>
+        <Image
+          source={require('../../assets/branding/apple/icon.png')}
+          style={styles.badge}
+        />
         <Text style={styles.title}>Vocabula</Text>
         <Text style={styles.subtitle}>{t('signin.tagline')}</Text>
 
@@ -172,17 +173,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 28,
-    backgroundColor: colors.green,
-    borderBottomWidth: 6,
-    borderBottomColor: colors.greenEdge,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: spacing.s,
-  },
-  badgeText: {
-    ...typography.h1,
-    color: colors.white,
-    fontSize: 48,
   },
   title: {
     ...typography.h1,
