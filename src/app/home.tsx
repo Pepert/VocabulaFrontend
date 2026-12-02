@@ -71,7 +71,10 @@ export default function HomeScreen() {
   );
 
   const signOut = async () => {
-    const outcome = await WebBrowser.openAuthSessionAsync(logoutUrl(), COGNITO.nativeCallback);
+    // Ephemeral like the sign-in flow: no "wants to use … to sign in" sheet.
+    const outcome = await WebBrowser.openAuthSessionAsync(logoutUrl(), COGNITO.nativeCallback, {
+      preferEphemeralSession: true,
+    });
     // Cancelled the pop-up? Stay signed in instead of dropping the session.
     if (outcome.type === 'cancel' || outcome.type === 'dismiss') {
       return;
