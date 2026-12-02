@@ -128,7 +128,11 @@ export default function SignInScreen() {
             onPress={async () => {
               setError(null);
               setBusy(true);
-              const outcome = await promptAsync();
+              // Ephemeral session: skips the ASWebAuthenticationSession
+              // "wants to use … to sign in" consent sheet. The app keeps its
+              // own tokens in SecureStore, so this only drops the hosted
+              // UI's Safari cookie (no SSO back-in after sign-out).
+              const outcome = await promptAsync({ preferEphemeralSession: true });
               if (outcome.type === 'success') {
                 return; // the exchange effect takes over from here
               }
