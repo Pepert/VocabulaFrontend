@@ -47,6 +47,8 @@ flowchart TD
   languages. The UI language (`en`/`fr`) is also stored on the account
   (`PATCH /api/users/me`); before sign-in, the sign-in page's selector
   keeps the choice in memory and applies it at first sign-in.
+- A "Terms of use" row in `settings` opens **`tou`**, a static localized
+  legal page (`/tou`, EN/FR paragraphs from `i18n`), with a back button.
 - A "Danger zone" at the bottom of `settings` offers account deletion
   (`DELETE /api/users/me`): a confirmation dialog spells out that the
   account, every language, word and chapter is permanently deleted. The

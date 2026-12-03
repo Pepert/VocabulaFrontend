@@ -90,6 +90,15 @@ const en = {
     deleteWorking: 'Deleting…',
     deleteError: 'Deletion failed. Nothing has been deleted; try again later.',
     cancel: 'Cancel',
+    termsOfUse: 'Terms of use',
+  },
+  tou: {
+    title: 'Terms of use',
+    p1: 'Vocabula turns the pages of your notebook into short stories written in the language you are learning. By using the app you agree to these terms.',
+    p2: 'Your account and your data: the photos you upload are processed by our AI provider to extract vocabulary and grammar, and the extracted words, stories and chapters are stored on our servers so your story can continue across devices. Deleting your account deletes all of it, permanently.',
+    p3: 'Acceptable use: upload only material you have the right to use, and do not try to disrupt the service or other users’ accounts.',
+    p4: 'The service is provided as is, without warranty of any kind. We may change these terms; the current version is always the one shown here.',
+    p5: 'Questions? Write to leo.peronnet@gmail.com.',
   },
 };
 

@@ -131,6 +131,11 @@ export default function SettingsScreen() {
         </View>
       )}
 
+      <Pressable style={styles.linkRow} onPress={() => router.push('/tou')}>
+        <Text style={styles.linkText}>{t('settings.termsOfUse')}</Text>
+        <Text style={styles.chevron}>›</Text>
+      </Pressable>
+
       <Text style={[styles.sectionLabel, styles.dangerGap]}>{t('settings.dangerZone')}</Text>
       <View style={[styles.section, styles.dangerSection]}>
         <Text style={styles.sectionHint}>{t('settings.deleteHint')}</Text>
@@ -226,6 +231,23 @@ const styles = StyleSheet.create({
   chevron: {
     ...typography.h2,
     color: colors.blue,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.l,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius.l,
+    paddingVertical: spacing.m,
+    paddingHorizontal: spacing.m,
+  },
+  linkText: {
+    ...typography.body,
+    color: colors.blue,
+    fontWeight: '700',
   },
   section: {
     marginTop: spacing.m,
