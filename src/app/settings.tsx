@@ -21,7 +21,7 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguage();
   const [learningLanguage, setLearningLanguage] = useState<LearningLanguageCode | null | undefined>(undefined);
-  const [openSection, setOpenSection] = useState<'general' | null>('general');
+  const [openSection, setOpenSection] = useState<'general' | 'account' | null>(null);
 
   // Refresh on every focus: the learning language can change on another
   // device (or through the home screen's prompt) and must stay current.
@@ -92,7 +92,7 @@ export default function SettingsScreen() {
       <Text style={styles.title}>{t('settings.title')}</Text>
 
       <Pressable
-        style={styles.sectionHeader}
+        style={[styles.sectionHeader, openSection === 'general' && styles.sectionHeaderOpen]}
         onPress={() => setOpenSection(openSection === 'general' ? null : 'general')}
       >
         <Text style={styles.sectionTitle}>{t('settings.general')}</Text>
@@ -100,7 +100,7 @@ export default function SettingsScreen() {
       </Pressable>
 
       {openSection === 'general' && (
-        <View style={styles.section}>
+        <View style={[styles.section, styles.sectionAttached]}>
           {learningLanguage === undefined ? (
             <ActivityIndicator color={colors.green} />
           ) : (
@@ -115,39 +115,55 @@ export default function SettingsScreen() {
                   onPress={() => chooseLearningLanguage(row.code)}
                 />
               ))}
-
-              <Text style={[styles.sectionLabel, styles.groupGap]}>{t('settings.language')}</Text>
-              <Text style={styles.sectionHint}>{t('settings.languageHint')}</Text>
-              {uiRows.map((row) => (
-                <OptionRow
-                  key={row.language}
-                  label={row.label}
-                  selected={language === row.language}
-                  onPress={() => setLanguage(row.language)}
-                />
-              ))}
             </>
           )}
         </View>
       )}
 
-      <Pressable style={styles.linkRow} onPress={() => router.push('/tou')}>
-        <Text style={styles.linkText}>{t('settings.termsOfUse')}</Text>
-        <Text style={styles.chevron}>›</Text>
+      <Pressable
+        style={[
+          styles.sectionHeader,
+          styles.groupGap,
+          openSection === 'account' && styles.sectionHeaderOpen,
+        ]}
+        onPress={() => setOpenSection(openSection === 'account' ? null : 'account')}
+      >
+        <Text style={styles.sectionTitle}>{t('settings.account')}</Text>
+        <Text style={styles.chevron}>{openSection === 'account' ? '⌃' : '⌄'}</Text>
       </Pressable>
 
-      <Text style={[styles.sectionLabel, styles.dangerGap]}>{t('settings.dangerZone')}</Text>
-      <View style={[styles.section, styles.dangerSection]}>
-        <Text style={styles.sectionHint}>{t('settings.deleteHint')}</Text>
-        <PrimaryButton
-          title={t('settings.deleteAccount')}
-          variant="danger"
-          onPress={() => {
-            setDeleteError(null);
-            setConfirmingDelete(true);
-          }}
-        />
-      </View>
+      {openSection === 'account' && (
+        <View style={[styles.section, styles.sectionAttached]}>
+          <Text style={styles.sectionLabel}>{t('settings.language')}</Text>
+          <Text style={styles.sectionHint}>{t('settings.languageHint')}</Text>
+          {uiRows.map((row) => (
+            <OptionRow
+              key={row.language}
+              label={row.label}
+              selected={language === row.language}
+              onPress={() => setLanguage(row.language)}
+            />
+          ))}
+
+          <Pressable style={[styles.linkRow, styles.groupGap]} onPress={() => router.push('/tou')}>
+            <Text style={styles.linkText}>{t('settings.termsOfUse')}</Text>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+
+          <Text style={[styles.sectionLabel, styles.dangerGap]}>{t('settings.dangerZone')}</Text>
+          <View style={[styles.section, styles.dangerSection]}>
+            <Text style={styles.sectionHint}>{t('settings.deleteHint')}</Text>
+            <PrimaryButton
+              title={t('settings.deleteAccount')}
+              variant="danger"
+              onPress={() => {
+                setDeleteError(null);
+                setConfirmingDelete(true);
+              }}
+            />
+          </View>
+        </View>
+      )}
 
       </ScrollView>
 
@@ -227,6 +243,19 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     ...typography.h2,
+  },
+  // When a section is open, the header and its content render as one box:
+  // the header loses its bottom edge, the content its top edge and margin.
+  sectionHeaderOpen: {
+    borderBottomWidth: 0,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+  sectionAttached: {
+    marginTop: 0,
+    borderTopWidth: 0,
+    borderTopLeftRadius: 0,
+    borderTopRightRadius: 0,
   },
   chevron: {
     ...typography.h2,

@@ -147,3 +147,13 @@ describe('terms of use translations', () => {
     }
   });
 });
+
+describe('settings sections translations', () => {
+  it('settings.account is translated in both languages', () => {
+    for (const lng of ['en', 'fr'] as const) {
+      const translated = i18next.t('settings.account', { lng });
+      expect(translated).not.toBe('settings.account');
+      expect(translated.length).toBeGreaterThan(0);
+    }
+  });
+});

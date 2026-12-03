@@ -39,17 +39,18 @@ flowchart TD
 - **`chapter/[number]`** shows a single chapter. Its back button returns to
   the chapters list. There is deliberately no "add more material" from here:
   new material is added from home or capture only.
-- **`settings`** shows account-wide preferences. Today the "General"
-  expandable section holds the learned language (`en`/`fr`/`es`/`sv`,
-  applied server-side via `PATCH /api/users/me/learning-language`) and the
-  UI language. Switching the learned language changes which chapters and
+- **`settings`** has two expandable sections: "General" holds the learned
+  language (`en`/`fr`/`es`/`sv`, applied server-side via
+  `PATCH /api/users/me/learning-language`); "Account" holds the UI
+  language (`en`/`fr`, stored on the account via `PATCH /api/users/me`;
+  before sign-in, the sign-in page's selector keeps the choice in memory
+  and applies it at first sign-in), a "Terms of use" row, and the danger
+  zone. Switching the learned language changes which chapters and
   knowledge the app shows; the daily chapter quota is shared across all
-  languages. The UI language (`en`/`fr`) is also stored on the account
-  (`PATCH /api/users/me`); before sign-in, the sign-in page's selector
-  keeps the choice in memory and applies it at first sign-in.
-- A "Terms of use" row in `settings` opens **`tou`**, a static localized
-  legal page (`/tou`, EN/FR paragraphs from `i18n`), with a back button.
-- A "Danger zone" at the bottom of `settings` offers account deletion
+  languages.
+- The "Terms of use" row opens **`tou`**, a static localized legal page
+  (`/tou`, EN/FR paragraphs from `i18n`), with a back button.
+- The "Danger zone" in the Account section offers account deletion
   (`DELETE /api/users/me`): a confirmation dialog spells out that the
   account, every language, word and chapter is permanently deleted. The
   backend deletes the Cognito identity before any data, so a failed
