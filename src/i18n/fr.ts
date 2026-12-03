@@ -35,6 +35,13 @@ const fr: typeof en = {
     chooseLanguageTitle: 'Quelle langue apprenez-vous ?',
     chooseLanguageText: 'Choisissez-la ci-dessous, et votre histoire commence.',
     chooseLanguage: 'Choisir une langue',
+    vocabulary: 'Vocabulaire',
+  },
+  vocabulary: {
+    title: 'Vocabulaire',
+    chapterTitle: 'Chapitre {{number}} - {{title}}',
+    searchPlaceholder: 'Rechercher un mot…',
+    empty: 'Rien à réviser pour l’instant — ajoutez d’abord une page de cahier.',
   },
   capture: {
     title: 'Ajouter du matériel',

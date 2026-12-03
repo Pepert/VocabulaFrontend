@@ -6,7 +6,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { COGNITO, logoutUrl } from '../config';
 import { clearSession } from '../auth';
-import { getChapters, getUser, ApiError, type StoryChapter, type LearningLanguageCode } from '../api';
+import { getChapters, getUser, getVocabulary, ApiError, type StoryChapter, type LearningLanguageCode } from '../api';
 import { latestChapter } from '../lib/latestChapter';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, spacing, typography } from '../theme';
@@ -16,6 +16,9 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [chapters, setChapters] = useState<StoryChapter[] | null>(null);
+  // Vocabulary count drives the Vocabulary button: shown only when there
+  // is something to review.
+  const [vocabCount, setVocabCount] = useState(0);
   const [learningLanguage, setLearningLanguage] = useState<LearningLanguageCode | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +65,16 @@ export default function HomeScreen() {
         })
         .catch(() => {
           // Offline or expired: the chapters call decides what happens.
+        });
+
+      getVocabulary()
+        .then((vocab) => {
+          if (!cancelled) {
+            setVocabCount(vocab.chapters.reduce((sum, c) => sum + c.words.length, 0));
+          }
+        })
+        .catch(() => {
+          // Offline: keep the last known count.
         });
 
       return () => {
@@ -153,6 +166,13 @@ export default function HomeScreen() {
                 disabled={!chapters || chapters.length === 0}
                 onPress={() => router.push('/chapters')}
               />
+              {vocabCount > 0 && (
+                <PrimaryButton
+                  title={t('home.vocabulary')}
+                  variant="ghost"
+                  onPress={() => router.push('/vocabulary')}
+                />
+              )}
             </>
           )}
         </View>

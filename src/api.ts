@@ -196,6 +196,19 @@ export async function getChapters(): Promise<{ chapters: StoryChapter[] }> {
   return apiJson<{ chapters: StoryChapter[] }>('/api/stories/chapters');
 }
 
+export type VocabularyWordEntry = { word: string; definition: string | null; kind: string | null };
+
+/** One chapter's worth of reviewable words. */
+export type VocabularyChapter = { chapterNumber: number; title: string; words: VocabularyWordEntry[] };
+
+/** What the review page shows: chapters with their words. */
+export type VocabularyReview = { chapters: VocabularyChapter[] };
+
+/** All the vocabulary the user should know in the active learning language. */
+export async function getVocabulary(): Promise<VocabularyReview> {
+  return apiJson<VocabularyReview>('/api/knowledge/vocabulary');
+}
+
 /** Languages a user can learn (kept in sync with the backend catalogue). */
 export const LearningLanguageCodes = ['en', 'fr', 'es', 'sv'] as const;
 export type LearningLanguageCode = (typeof LearningLanguageCodes)[number];

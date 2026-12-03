@@ -32,6 +32,13 @@ const en = {
     chooseLanguageTitle: 'Which language are you learning?',
     chooseLanguageText: 'Pick it below, and your story starts there.',
     chooseLanguage: 'Choose a language',
+    vocabulary: 'Vocabulary',
+  },
+  vocabulary: {
+    title: 'Vocabulary',
+    chapterTitle: 'Chapter {{number}} - {{title}}',
+    searchPlaceholder: 'Search a word…',
+    empty: 'Nothing to review yet — add a notebook page first.',
   },
   capture: {
     title: 'Add learning material',
