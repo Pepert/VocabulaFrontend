@@ -96,6 +96,15 @@ const fr: typeof en = {
     deleteWorking: 'Suppression…',
     deleteError: 'La suppression a échoué. Rien n’a été supprimé ; réessayez plus tard.',
     cancel: 'Annuler',
+    termsOfUse: 'Conditions d’utilisation',
+  },
+  tou: {
+    title: 'Conditions d’utilisation',
+    p1: 'Vocabula transforme les pages de votre cahier en petites histoires écrites dans la langue que vous apprenez. En utilisant l’application, vous acceptez ces conditions.',
+    p2: 'Votre compte et vos données : les photos que vous envoyez sont traitées par notre fournisseur d’IA pour extraire vocabulaire et grammaire ; les mots extraits, les histoires et les chapitres sont stockés sur nos serveurs afin que votre histoire continue d’un appareil à l’autre. Supprimer votre compte supprime tout cela, définitivement.',
+    p3: 'Utilisation acceptable : n’envoyez que des contenus dont vous avez le droit d’usage, et ne tentez pas de perturber le service ou les comptes des autres utilisateurs.',
+    p4: 'Le service est fourni tel quel, sans garantie d’aucune sorte. Nous pouvons modifier ces conditions ; la version en vigueur est toujours celle affichée ici.',
+    p5: 'Une question ? Écrivez à leo.peronnet@gmail.com.',
   },
 };
 

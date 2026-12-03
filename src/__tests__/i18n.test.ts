@@ -131,3 +131,19 @@ describe('i18next', () => {
     }
   });
 });
+
+describe('terms of use translations', () => {
+  it('en and fr expose the same tou keys', () => {
+    expect(Object.keys(fr.tou).sort()).toEqual(Object.keys(en.tou).sort());
+  });
+
+  it('every tou paragraph is translated in both languages', () => {
+    for (const key of Object.keys(en.tou)) {
+      for (const lng of ['en', 'fr'] as const) {
+        const translated = i18next.t(`tou.${key}`, { lng });
+        expect(translated).not.toBe(`tou.${key}`);
+        expect(translated.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
