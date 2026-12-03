@@ -157,3 +157,10 @@ describe('settings sections translations', () => {
     }
   });
 });
+
+describe('vocabulary page translations', () => {
+  it('en and fr expose the same vocabulary keys', () => {
+    expect(Object.keys(fr.vocabulary).sort()).toEqual(Object.keys(en.vocabulary).sort());
+    expect(fr.home.vocabulary).toBeTruthy();
+  });
+});

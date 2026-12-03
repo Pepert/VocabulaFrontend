@@ -4,9 +4,10 @@ The app has six routes (Expo Router - each file under `src/app/` is a route):
 
 ```mermaid
 flowchart TD
-    A["index<br/>Sign in — only when there is no session"] -- "session restored" --> B["home<br/>Add resources · Chapters · Settings · Sign out"]
+    A["index<br/>Sign in — only when there is no session"] -- "session restored" --> B["home<br/>Add resources · Chapters · Vocabulary (only when vocab exists) · Settings · Sign out"]
     B -- "Add resources" --> C["capture<br/>camera or library, 1-10 photos"]
     B -- "Chapters" --> D["chapters<br/>all chapters, back to home"]
+    B -- "Vocabulary" --> G["vocabulary<br/>notebook + story-introduced words, back to home"]
     D -- "tap a chapter" --> E["chapter/[number]<br/>one chapter, back to the list"]
     C -- "chapter generated" --> E
     B -- "Settings" --> F["settings<br/>language preference, back to home"]
@@ -36,6 +37,13 @@ flowchart TD
   restored, so the session's picks are not lost.
 - **`chapters`** lists every chapter in reading order. Each row opens the
   chapter page; the screen has a back button to home.
+- **`vocabulary`** is the review page (`GET /api/knowledge/vocabulary`):
+  chapters that introduced words, each section titled "Chapter N - title"
+  and listing its words with definitions — green for notebook words
+  (extracted), blue for story-introduced ones (ai), same colour coding as
+  the chapter page. A search field filters words and definitions across all
+  chapters. The home screen shows the Vocabulary button only when this
+  endpoint returns at least one word.
 - **`chapter/[number]`** shows a single chapter. Its back button returns to
   the chapters list. There is deliberately no "add more material" from here:
   new material is added from home or capture only.
