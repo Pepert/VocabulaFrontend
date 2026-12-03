@@ -64,10 +64,11 @@ the root layout before any screen renders.
   `green` (primary), `blue` (secondary emphasis), `ghost` (outlined,
   for navigation/back), `locked` (disabled), `danger`.
 - `Card` - the content surface, also from the same file.
-- Settings (`src/app/settings.tsx`) - expandable section header
-  ("General", open by default) with white option cards; the learned
-  language and the UI language each form a group of option rows, and the
-  active one uses a green radio dot. The sign-in page uses compact pill
+- Settings (`src/app/settings.tsx`) - two expandable section headers,
+  "General" (open by default) and "Account", with white option cards; the
+  learned language lives in General, the UI language, the terms-of-use
+  link and the danger zone in Account. Option rows use a green radio dot
+  for the active choice. The sign-in page uses compact pill
   buttons for its EN/FR language selector. The sign-in page follows the
   charter too: tint background, hero (app icon as a rounded badge, title,
   tagline, language pills) on a floating white card, full-width primary

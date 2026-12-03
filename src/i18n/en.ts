@@ -72,6 +72,7 @@ const en = {
   settings: {
     title: 'Settings',
     general: 'General',
+    account: 'Account',
     language: 'Language',
     languageEnglish: 'English',
     languageFrench: 'Français',

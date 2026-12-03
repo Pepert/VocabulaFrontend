@@ -78,6 +78,7 @@ const fr: typeof en = {
   settings: {
     title: 'Réglages',
     general: 'Général',
+    account: 'Compte',
     language: 'Langue',
     languageEnglish: 'English',
     languageFrench: 'Français',
