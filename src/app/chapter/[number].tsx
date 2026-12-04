@@ -115,7 +115,7 @@ export default function ChapterScreen() {
                   would inject their lineHeight and make this line taller. */}
               <Text style={styles.introNotebookWord}>{t('chapter.introNotebook')}</Text>{' '}
               {t('chapter.introAnd')}{' '}
-              <Text style={styles.introAiWord}>{t('chapter.introAi')}</Text>.{' '}
+              <Text style={styles.introAiWord}>{t('chapter.introAi')}</Text>{' '}
               {t('chapter.introTap')}
             </Text>
             <PrimaryButton title={t('chapter.introGotIt')} variant="ghost" onPress={closeIntro} />
