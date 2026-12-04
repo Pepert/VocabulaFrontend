@@ -1,4 +1,4 @@
-import { addPhotos, canAddMore, removePhoto } from '../lib/photoSelection';
+import { addPhotos, canAddMore, removePhoto, resizeToMaxEdge } from '../lib/photoSelection';
 
 // Camera shots and library picks share one list: every rule below is what
 // the review screen shows, so it must hold without rendering it.
@@ -74,5 +74,20 @@ describe('canAddMore', () => {
     expect(canAddMore([], 10)).toBe(true);
     const { photos: full } = addPhotos([], ['1', '2', '3'], 3);
     expect(canAddMore(full, 3)).toBe(false);
+  });
+});
+
+describe('resizeToMaxEdge', () => {
+  it('scales a portrait phone photo down to the edge cap, keeping aspect', () => {
+    // 3000x4000 photo -> 960x1280
+    expect(resizeToMaxEdge(3000, 4000, 1280)).toEqual({ width: 960, height: 1280 });
+  });
+
+  it('scales a landscape photo by its long edge', () => {
+    expect(resizeToMaxEdge(4000, 3000, 1280)).toEqual({ width: 1280, height: 960 });
+  });
+
+  it('never upscales a small image', () => {
+    expect(resizeToMaxEdge(800, 600, 1280)).toEqual({ width: 800, height: 600 });
   });
 });
