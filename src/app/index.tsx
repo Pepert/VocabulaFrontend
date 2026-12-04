@@ -5,7 +5,8 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import { useTranslation } from 'react-i18next';
 import { COGNITO, cognitoLangExtraParams } from '../config';
 import { loadSession, saveSession } from '../auth';
-import { updateUserLanguage } from '../api';
+import { getUser, updateUserLanguage } from '../api';
+import { routeAfterSignIn } from '../lib/onboarding';
 import { getPreSigninChoice } from '../i18n';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { useLanguage } from '../i18n/useLanguage';
@@ -41,13 +42,18 @@ export default function SignInScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Already signed in? Skip straight to home.
+  // Already signed in? Skip ahead - to onboarding when the account has
+  // no learning language yet, to home otherwise. A failed profile fetch
+  // falls back to home, which keeps its own loading/error handling.
   useEffect(() => {
-    loadSession().then((session) => {
-      if (session) {
-        router.replace('/home');
-      }
-    });
+    loadSession()
+      .then(async (session) => {
+        if (!session) {
+          return;
+        }
+        const user = await getUser().catch(() => null);
+        router.replace(routeAfterSignIn(user));
+      });
   }, [router]);
 
   // Exchange the authorization code for tokens once the browser flow returns.
@@ -81,7 +87,10 @@ export default function SignInScreen() {
         if (choice) {
           void updateUserLanguage(choice).catch(() => undefined);
         }
-        router.replace('/home');
+        // Fresh accounts land on the onboarding flow (language choice,
+        // then first photo upload); everyone else goes straight home.
+        const user = await getUser().catch(() => null);
+        router.replace(routeAfterSignIn(user));
       })
       .catch((e: unknown) => {
         setError(String(e));

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
@@ -12,7 +12,7 @@ import {
   removePhoto,
   type SelectedPhoto,
 } from '../lib/photoSelection';
-import PrimaryButton from '../components/PrimaryButton';
+import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
 
 /** Must match the backend's per-upload limit. */
@@ -28,6 +28,9 @@ export default function CaptureScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  // Set by the onboarding flow: the first visit explains what to photograph.
+  const { intro } = useLocalSearchParams<{ intro?: string }>();
+  const showIntro = intro === '1';
   const [phase, setPhase] = useState<Phase>({ step: 'pick' });
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
   const [ignoredCount, setIgnoredCount] = useState(0);
@@ -140,6 +143,12 @@ export default function CaptureScreen() {
         <View style={styles.centered}>
           <Text style={styles.title}>{t('capture.title')}</Text>
           <Text style={styles.muted}>{t('capture.description')}</Text>
+          {showIntro && (
+            <Card style={styles.intro}>
+              <Text style={styles.introTitle}>{t('capture.introTitle')}</Text>
+              <Text style={styles.introText}>{t('capture.introText')}</Text>
+            </Card>
+          )}
           <View style={styles.buttons}>
             <PrimaryButton title={t('capture.takePhoto')} onPress={() => pickMore('camera')} />
             <PrimaryButton
@@ -240,6 +249,19 @@ const styles = StyleSheet.create({
     ...typography.bodyMuted,
     textAlign: 'center',
     maxWidth: 280,
+  },
+  intro: {
+    width: '100%',
+    maxWidth: 320,
+    marginTop: spacing.s,
+    gap: spacing.xs,
+  },
+  introTitle: {
+    ...typography.h2,
+    fontSize: 17,
+  },
+  introText: {
+    ...typography.bodyMuted,
   },
   counter: {
     ...typography.bodyMuted,

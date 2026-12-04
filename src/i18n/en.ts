@@ -29,10 +29,16 @@ const en = {
     learningFr: 'French',
     learningEs: 'Spanish',
     learningSv: 'Swedish',
-    chooseLanguageTitle: 'Which language are you learning?',
-    chooseLanguageText: 'Pick it below, and your story starts there.',
-    chooseLanguage: 'Choose a language',
     vocabulary: 'Vocabulary',
+  },
+  onboarding: {
+    languageTitle: 'Which language are you learning?',
+    languageText: 'Your story is written in this language, with the words you photograph.',
+    continue: 'Continue',
+    photosTitle: 'Add your first pages',
+    photosText:
+      'Photograph a page of your notebook or a textbook. Vocabula extracts the vocabulary and grammar rules it finds, then writes the first chapter of your story with them.',
+    addPhotos: 'Add photos',
   },
   vocabulary: {
     title: 'Vocabulary',
@@ -44,6 +50,10 @@ const en = {
     title: 'Add learning material',
     description:
       'Photograph a notebook page; the next chapter of your story uses what it finds.',
+    // Shown on the first visit coming from the onboarding flow.
+    introTitle: 'What to photograph',
+    introText:
+      'A page of your notebook or a textbook, with readable writing. The words and grammar rules found on it feed your next chapter.',
     takePhoto: 'Take a photo',
     takeAnotherPhoto: 'Take another photo',
     chooseFromLibrary: 'Choose from library',
@@ -75,6 +85,14 @@ const en = {
     notFound: 'Chapter {{number}} not found.',
     close: 'Close',
     noDefinition: 'No definition available yet — it may appear in a future chapter.',
+    // First-visit popup; the colored sample words render in their color.
+    introTitle: 'The words in your story',
+    introText: 'Colored words are the ones to learn:',
+    introNotebook: 'green',
+    introAnd: 'comes from your notebook,',
+    introAi: 'blue',
+    introTap: 'is introduced by the story. Tap any colored word for its definition.',
+    introGotIt: 'Got it',
   },
   settings: {
     title: 'Settings',
