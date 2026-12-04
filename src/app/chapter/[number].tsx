@@ -111,9 +111,11 @@ export default function ChapterScreen() {
             <Text style={styles.sheetWord}>{t('chapter.introTitle')}</Text>
             <Text style={styles.sheetDefinition}>
               {t('chapter.introText')}{' '}
-              <Text style={styles.notebookWord}>{t('chapter.introNotebook')}</Text>{' '}
+              {/* Color-only nested styles: reusing the story's word styles
+                  would inject their lineHeight and make this line taller. */}
+              <Text style={styles.introNotebookWord}>{t('chapter.introNotebook')}</Text>{' '}
               {t('chapter.introAnd')}{' '}
-              <Text style={styles.aiWord}>{t('chapter.introAi')}</Text>.{' '}
+              <Text style={styles.introAiWord}>{t('chapter.introAi')}</Text>.{' '}
               {t('chapter.introTap')}
             </Text>
             <PrimaryButton title={t('chapter.introGotIt')} variant="ghost" onPress={closeIntro} />
@@ -192,6 +194,16 @@ const styles = StyleSheet.create({
     ...typography.reading,
     ...fontFamily(700),
     color: colors.green,
+  },
+  // Popup variants without typography.reading: nested Text inherits the
+  // parent's line metrics, keeping the line spacing even.
+  introNotebookWord: {
+    ...fontFamily(700),
+    color: colors.green,
+  },
+  introAiWord: {
+    ...fontFamily(700),
+    color: colors.blue,
   },
   overlay: {
     flex: 1,
