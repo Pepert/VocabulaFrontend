@@ -32,10 +32,16 @@ const fr: typeof en = {
     learningFr: 'le français',
     learningEs: 'l’espagnol',
     learningSv: 'le suédois',
-    chooseLanguageTitle: 'Quelle langue apprenez-vous ?',
-    chooseLanguageText: 'Choisissez-la ci-dessous, et votre histoire commence.',
-    chooseLanguage: 'Choisir une langue',
     vocabulary: 'Vocabulaire',
+  },
+  onboarding: {
+    languageTitle: 'Quelle langue apprenez-vous ?',
+    languageText: 'Votre histoire s’écrit dans cette langue, avec les mots que vous photographiez.',
+    continue: 'Continuer',
+    photosTitle: 'Ajoutez vos premières pages',
+    photosText:
+      'Photographiez une page de votre carnet ou d’un manuel. Vocabula y extrait le vocabulaire et les règles de grammaire, puis écrit le premier chapitre de votre histoire avec.',
+    addPhotos: 'Ajouter des photos',
   },
   vocabulary: {
     title: 'Vocabulaire',
@@ -47,6 +53,10 @@ const fr: typeof en = {
     title: 'Ajouter du matériel',
     description:
       'Photographiez une page de votre carnet ; le prochain chapitre de votre histoire utilise ce qu’il y trouve.',
+    // Affiché lors de la première visite depuis l parcours d’accueil.
+    introTitle: 'Quoi photographier',
+    introText:
+      'Une page de votre carnet ou d’un manuel, avec une écriture lisible. Les mots et les règles de grammaire qui s’y trouvent nourrissent votre prochain chapitre.',
     takePhoto: 'Prendre une photo',
     takeAnotherPhoto: 'Prendre une autre photo',
     // Short labels: long library wording wraps to two lines on small
@@ -81,6 +91,14 @@ const fr: typeof en = {
     notFound: 'Chapitre {{number}} introuvable.',
     close: 'Fermer',
     noDefinition: 'Aucune définition disponible pour le moment — elle apparaîtra peut-être plus tard.',
+    // Pop-up de première visite ; les mots d’exemple s’affichent en couleur.
+    introTitle: 'Les mots de votre histoire',
+    introText: 'Les mots colorés sont ceux à apprendre :',
+    introNotebook: 'vert',
+    introAnd: 'vient de votre carnet,',
+    introAi: 'bleu',
+    introTap: 'est introduit par l’histoire. Touchez un mot coloré pour voir sa définition.',
+    introGotIt: 'Compris',
   },
   settings: {
     title: 'Réglages',

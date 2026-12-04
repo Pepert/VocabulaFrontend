@@ -59,9 +59,17 @@ export default function HomeScreen() {
 
       getUser()
         .then((user) => {
-          if (!cancelled) {
-            setLearningLanguage(user.learningLanguage ?? null);
+          if (cancelled) {
+            return;
           }
+          if (user.learningLanguage == null) {
+            // The sign-in screen routes fresh accounts to onboarding; this
+            // is the fallback for an account that still has no language
+            // (e.g. the onboarding call failed offline).
+            router.replace('/onboarding');
+            return;
+          }
+          setLearningLanguage(user.learningLanguage);
         })
         .catch(() => {
           // Offline or expired: the chapters call decides what happens.
@@ -117,13 +125,10 @@ export default function HomeScreen() {
 
         {error ? (
           <Text style={styles.error}>{t('home.loadError', { error })}</Text>
-        ) : learningLanguage === undefined ? (
+        ) : learningLanguage === undefined || learningLanguage === null ? (
+          // undefined = still loading; null = the focus effect is
+          // redirecting to the onboarding flow.
           <ActivityIndicator color={colors.blue} />
-        ) : learningLanguage === null ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>{t('home.chooseLanguageTitle')}</Text>
-            <Text style={styles.cardText}>{t('home.chooseLanguageText')}</Text>
-          </Card>
         ) : chapters === null ? (
           <ActivityIndicator color={colors.blue} />
         ) : chapters.length === 0 ? (
@@ -150,32 +155,28 @@ export default function HomeScreen() {
           </Pressable>
         )}
 
-        <View style={styles.actions}>
-          {learningLanguage === null ? (
-            <PrimaryButton title={t('home.chooseLanguage')} onPress={() => router.push('/settings')} />
-          ) : (
-            <>
+        {learningLanguage !== null && learningLanguage !== undefined && (
+          <View style={styles.actions}>
+            <PrimaryButton
+              title={t('home.addResources')}
+              disabled={chapters === null}
+              onPress={() => router.push('/capture')}
+            />
+            <PrimaryButton
+              title={t('home.chapters')}
+              variant="blue"
+              disabled={!chapters || chapters.length === 0}
+              onPress={() => router.push('/chapters')}
+            />
+            {vocabCount > 0 && (
               <PrimaryButton
-                title={t('home.addResources')}
-                disabled={chapters === null}
-                onPress={() => router.push('/capture')}
+                title={t('home.vocabulary')}
+                variant="ghost"
+                onPress={() => router.push('/vocabulary')}
               />
-              <PrimaryButton
-                title={t('home.chapters')}
-                variant="blue"
-                disabled={!chapters || chapters.length === 0}
-                onPress={() => router.push('/chapters')}
-              />
-              {vocabCount > 0 && (
-                <PrimaryButton
-                  title={t('home.vocabulary')}
-                  variant="ghost"
-                  onPress={() => router.push('/vocabulary')}
-                />
-              )}
-            </>
-          )}
-        </View>
+            )}
+          </View>
+        )}
       </View>
 
       <View style={styles.footer}>

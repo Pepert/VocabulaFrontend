@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { getChapters, ApiError, type NewWordDefinition, type StoryChapter } from '../../api';
 import { splitChapterByNewWords } from '../../lib/chapterSegments';
+import { hasSeenWordColorsIntro, markWordColorsIntroSeen } from '../../lib/wordColorsIntro';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../../theme';
 
@@ -18,6 +19,8 @@ export default function ChapterScreen() {
   // undefined = still loading, null = chapter not found.
   const [chapter, setChapter] = useState<StoryChapter | null | undefined>(undefined);
   const [selectedWord, setSelectedWord] = useState<NewWordDefinition | null>(null);
+  // First visit ever: explain the colored words before reading.
+  const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
     getChapters()
@@ -32,6 +35,24 @@ export default function ChapterScreen() {
         setChapter(null);
       });
   }, [chapterNumber, router]);
+
+  useEffect(() => {
+    if (chapter === undefined || chapter === null) {
+      return;
+    }
+    hasSeenWordColorsIntro()
+      .then((seen) => {
+        if (!seen) {
+          setShowIntro(true);
+        }
+      })
+      .catch(() => undefined);
+  }, [chapter]);
+
+  const closeIntro = () => {
+    setShowIntro(false);
+    void markWordColorsIntroSeen().catch(() => undefined);
+  };
 
   if (chapter === undefined) {
     return (
@@ -77,6 +98,30 @@ export default function ChapterScreen() {
           )}
         </Text>
       </ScrollView>
+
+      {/* First-visit explanation of the colored, tappable words. */}
+      <Modal
+        visible={showIntro}
+        transparent
+        animationType="fade"
+        onRequestClose={closeIntro}
+      >
+        <Pressable style={styles.overlay} onPress={closeIntro}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetWord}>{t('chapter.introTitle')}</Text>
+            <Text style={styles.sheetDefinition}>
+              {t('chapter.introText')}{' '}
+              {/* Color-only nested styles: reusing the story's word styles
+                  would inject their lineHeight and make this line taller. */}
+              <Text style={styles.introNotebookWord}>{t('chapter.introNotebook')}</Text>{' '}
+              {t('chapter.introAnd')}{' '}
+              <Text style={styles.introAiWord}>{t('chapter.introAi')}</Text>{' '}
+              {t('chapter.introTap')}
+            </Text>
+            <PrimaryButton title={t('chapter.introGotIt')} variant="ghost" onPress={closeIntro} />
+          </View>
+        </Pressable>
+      </Modal>
 
       {/* Tap-a-word definition sheet. */}
       <Modal
@@ -149,6 +194,16 @@ const styles = StyleSheet.create({
     ...typography.reading,
     ...fontFamily(700),
     color: colors.green,
+  },
+  // Popup variants without typography.reading: nested Text inherits the
+  // parent's line metrics, keeping the line spacing even.
+  introNotebookWord: {
+    ...fontFamily(700),
+    color: colors.green,
+  },
+  introAiWord: {
+    ...fontFamily(700),
+    color: colors.blue,
   },
   overlay: {
     flex: 1,
