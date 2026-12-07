@@ -61,6 +61,9 @@ export default function SignInScreen() {
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // While the stored session is being read, render a spinner instead of
+  // the sign-in form, so a signed-in cold start does not flash it.
+  const [checkingSession, setCheckingSession] = useState(true);
 
   // Already signed in? Skip ahead - to onboarding when the account has
   // no learning language yet, to home otherwise. A failed profile fetch
@@ -74,7 +77,8 @@ export default function SignInScreen() {
         const user = await getUser().catch(() => null);
         applySignInLanguage(user);
         router.replace(routeAfterSignIn(user));
-      });
+      })
+      .finally(() => setCheckingSession(false));
   }, [router]);
 
   // Exchange the authorization code for tokens once the browser flow returns.
@@ -113,6 +117,14 @@ export default function SignInScreen() {
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, busy]);
+
+  if (checkingSession) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator color={colors.green} />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
