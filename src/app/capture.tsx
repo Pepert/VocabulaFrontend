@@ -10,13 +10,22 @@ import {
   addPhotos,
   canAddMore,
   removePhoto,
+  resizeToMaxEdge,
   type SelectedPhoto,
 } from '../lib/photoSelection';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
 
 /** Must match the backend's per-upload limit. */
-const MaxImagesPerUpload = 10;
+const MaxImagesPerUpload = 5;
+
+/**
+ * Longest edge (px) of the image sent to the vision API. Mistral bills
+ * latency per image tile, so a full-size phone photo (2-3 MB) takes 9-22s
+ * to extract while a 1280px version takes 6-8s with equal or better
+ * extraction quality (benchmarked on a real notebook photo).
+ */
+const MaxImageEdge = 1280;
 
 type Phase =
   | { step: 'pick' }
@@ -66,10 +75,10 @@ export default function CaptureScreen() {
         return;
       }
 
-      const pickedUris = result.assets
+      const picked = result.assets
         .slice(0, MaxImagesPerUpload)
-        .map((asset) => asset.uri);
-      const { photos: merged, dropped } = addPhotos(photos, pickedUris, MaxImagesPerUpload);
+        .map((asset) => ({ uri: asset.uri, width: asset.width, height: asset.height }));
+      const { photos: merged, dropped } = addPhotos(photos, picked, MaxImagesPerUpload);
       setPhotos(merged);
       setIgnoredCount(dropped);
       setPhase({ step: 'review' });
@@ -91,12 +100,16 @@ export default function CaptureScreen() {
             : t('capture.preparingMany', { count: photos.length }),
       });
       const prepared = await Promise.all(
-        photos.map((photo) =>
-          ImageManipulator.manipulateAsync(photo.uri, [], {
+        photos.map((photo) => {
+          const actions: ImageManipulator.Action[] = [];
+          if (photo.width && photo.height) {
+            actions.push({ resize: resizeToMaxEdge(photo.width, photo.height, MaxImageEdge) });
+          }
+          return ImageManipulator.manipulateAsync(photo.uri, actions, {
             format: ImageManipulator.SaveFormat.JPEG,
-            compress: 0.85,
-          })
-        )
+            compress: 0.8,
+          });
+        })
       );
 
       setPhase({ step: 'working', label: t('capture.readingOne') });
@@ -169,7 +182,7 @@ export default function CaptureScreen() {
           </Text>
           {ignoredCount > 0 && (
             <Text style={styles.notice}>
-              {t('capture.photosIgnored', { count: ignoredCount })}
+              {t('capture.photosIgnored', { count: ignoredCount, max: MaxImagesPerUpload })}
             </Text>
           )}
 
