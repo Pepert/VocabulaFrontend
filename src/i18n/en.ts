@@ -45,6 +45,10 @@ const en = {
     chapterTitle: 'Chapter {{number}} - {{title}}',
     searchPlaceholder: 'Search a word…',
     empty: 'Nothing to review yet — add a notebook page first.',
+    // Folded subsection at the bottom of a chapter section: notebook words
+    // extracted for that chapter but not used in the story.
+    extraToggle_one: 'Show {{count}} more word from your notebook',
+    extraToggle_other: 'Show {{count}} more words from your notebook',
   },
   capture: {
     title: 'Add learning material',

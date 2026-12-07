@@ -198,8 +198,14 @@ export async function getChapters(): Promise<{ chapters: StoryChapter[] }> {
 
 export type VocabularyWordEntry = { word: string; definition: string | null; kind: string | null };
 
-/** One chapter's worth of reviewable words. */
-export type VocabularyChapter = { chapterNumber: number; title: string; words: VocabularyWordEntry[] };
+/** One chapter's worth of reviewable words: story-highlighted words, plus
+ * the extra notebook words extracted for that chapter (foldable section). */
+export type VocabularyChapter = {
+  chapterNumber: number;
+  title: string;
+  words: VocabularyWordEntry[];
+  extraWords: VocabularyWordEntry[];
+};
 
 /** What the review page shows: chapters with their words. */
 export type VocabularyReview = { chapters: VocabularyChapter[] };

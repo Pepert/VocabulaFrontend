@@ -48,6 +48,10 @@ const fr: typeof en = {
     chapterTitle: 'Chapitre {{number}} - {{title}}',
     searchPlaceholder: 'Rechercher un mot…',
     empty: 'Rien à réviser pour l’instant — ajoutez d’abord une page de cahier.',
+    // Sous-section repliée en bas d’un chapitre : mots du cahier extraits
+    // pour ce chapitre mais non utilisés dans l’histoire.
+    extraToggle_one: 'Voir {{count}} mot de plus du cahier',
+    extraToggle_other: 'Voir {{count}} mots de plus du cahier',
   },
   capture: {
     title: 'Ajouter du matériel',
