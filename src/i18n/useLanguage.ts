@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import i18n, { getPreSigninChoice, setPreSigninChoice, type AppLanguage } from '.';
 import { getUser, updateUserLanguage } from '../api';
 import { loadSession } from '../auth';
+import { resolveSignInLanguage } from '../lib/signInLanguage';
 import { storeLanguage } from './storage';
 
 /**
@@ -33,19 +34,18 @@ export function useLanguage(): {
           if (cancelled) {
             return;
           }
-          if (user.language) {
-            // The account already carries a preference: it always wins.
-            void i18n.changeLanguage(user.language);
-            setLanguageState(user.language as AppLanguage);
-            void storeLanguage(user.language as AppLanguage);
-            return;
+          // The account already carries a preference: it always wins; the
+          // sign-in picker choice is only persisted for new accounts.
+          const { uiLanguage, persistChoice } = resolveSignInLanguage(user, getPreSigninChoice());
+          if (uiLanguage) {
+            void i18n.changeLanguage(uiLanguage);
+            setLanguageState(uiLanguage);
+            void storeLanguage(uiLanguage);
           }
-
-          const choice = getPreSigninChoice();
-          if (choice) {
+          if (persistChoice) {
             // Best effort: the app already displays the choice; persisting
             // it also teaches the backend which language to define words in.
-            void updateUserLanguage(choice).catch(() => undefined);
+            void updateUserLanguage(persistChoice).catch(() => undefined);
           }
         })
         .catch(() => {
