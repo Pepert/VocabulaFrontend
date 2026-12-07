@@ -5,9 +5,11 @@ import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'rea
 import { useTranslation } from 'react-i18next';
 import { COGNITO, cognitoLangExtraParams } from '../config';
 import { loadSession, saveSession } from '../auth';
-import { getUser, updateUserLanguage } from '../api';
+import { getUser, updateUserLanguage, type CurrentUser } from '../api';
 import { routeAfterSignIn } from '../lib/onboarding';
-import { getPreSigninChoice } from '../i18n';
+import { resolveSignInLanguage } from '../lib/signInLanguage';
+import i18n, { getPreSigninChoice } from '../i18n';
+import { storeLanguage } from '../i18n/storage';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { useLanguage } from '../i18n/useLanguage';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
@@ -19,6 +21,24 @@ import { colors, fontFamily, radius, spacing, typography } from '../theme';
  */
 function useRedirectUri(): string {
   return useMemo(() => makeRedirectUri({ native: COGNITO.nativeCallback }), []);
+}
+
+/**
+ * Applies the post-sign-in language rule: the account's stored language
+ * always wins for the UI; the sign-in picker choice is only persisted as
+ * the default for brand-new accounts (see resolveSignInLanguage).
+ */
+function applySignInLanguage(user: CurrentUser | null): void {
+  const { uiLanguage, persistChoice } = resolveSignInLanguage(user, getPreSigninChoice());
+  if (persistChoice) {
+    // Best effort: the app already displays the choice; persisting it also
+    // teaches the backend which language to define words in.
+    void updateUserLanguage(persistChoice).catch(() => undefined);
+  }
+  if (uiLanguage) {
+    void i18n.changeLanguage(uiLanguage);
+    void storeLanguage(uiLanguage);
+  }
 }
 
 export default function SignInScreen() {
@@ -52,6 +72,7 @@ export default function SignInScreen() {
           return;
         }
         const user = await getUser().catch(() => null);
+        applySignInLanguage(user);
         router.replace(routeAfterSignIn(user));
       });
   }, [router]);
@@ -80,16 +101,10 @@ export default function SignInScreen() {
           issuedAt: tokens.issuedAt,
           expiresIn: tokens.expiresIn,
         });
-        // The language picked on this screen becomes the account's
-        // default: the backend needs it to write vocabulary translations
-        // and word definitions in the right language.
-        const choice = getPreSigninChoice();
-        if (choice) {
-          void updateUserLanguage(choice).catch(() => undefined);
-        }
         // Fresh accounts land on the onboarding flow (language choice,
         // then first photo upload); everyone else goes straight home.
         const user = await getUser().catch(() => null);
+        applySignInLanguage(user);
         router.replace(routeAfterSignIn(user));
       })
       .catch((e: unknown) => {
