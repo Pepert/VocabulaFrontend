@@ -111,6 +111,8 @@ const en = {
     introAi: 'blue',
     introTap: 'is introduced by the story. Tap any colored word for its definition.',
     introGotIt: 'Got it',
+    comicLoading: 'Drawing your comic strip…',
+    comicFailed: 'The comic could not be drawn — the transcript below still has your words.',
   },
   settings: {
     title: 'Settings',

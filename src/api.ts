@@ -62,12 +62,14 @@ export type StoryChapter = {
   content: string;
   /** Serialized ComicStrip for comic chapters (null for story chapters). */
   comic?: string | null;
+  /** Comic image rendering state: pending / ready / failed (comic chapters only). */
+  comicImageStatus?: string | null;
   /** Words this chapter introduced, for the dotted underline. */
   newWords: NewWordDefinition[];
   createdAt: string;
 };
 
-/** A comic-strip chapter: panels rendered natively as scene + dialogue bubbles. */
+/** A comic-strip chapter script; the panels are drawn as real images server-side. */
 export type ComicStrip = { title: string; panels: ComicPanel[] };
 export type ComicPanel = { scene: string; lines: ComicLine[] };
 export type ComicLine = { speaker: string; text: string };
@@ -202,6 +204,33 @@ export async function generateChapter(knowledge: NotebookKnowledge): Promise<Gen
 /** All chapters of the user's story, in reading order. */
 export async function getChapters(): Promise<{ chapters: StoryChapter[] }> {
   return apiJson<{ chapters: StoryChapter[] }>('/api/stories/chapters');
+}
+
+/** Ask the server to draw a comic chapter's panels (202, idempotent; the
+ * drawing happens in the background). */
+export async function triggerComicImage(chapterNumber: number): Promise<void> {
+  const response = await apiFetch(`/api/stories/chapters/${chapterNumber}/comic-image`, { method: 'POST' });
+  if (response.status !== 202 && !response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`);
+  }
+}
+
+/**
+ * The drawn comic panels of a chapter. 200 + panels (PNG data URLs, reading
+ * order) once ready; 202 while drawing; 404 when the chapter is not a comic.
+ */
+export async function fetchComicImage(
+  chapterNumber: number
+): Promise<{ status: number; panels?: string[] }> {
+  const response = await apiFetch(`/api/stories/chapters/${chapterNumber}/comic-image`);
+  if (response.status === 202 || response.status === 404) {
+    return { status: response.status };
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`);
+  }
+  const body = (await response.json()) as { panels: string[] };
+  return { status: 200, panels: body.panels };
 }
 
 export type VocabularyWordEntry = { word: string; definition: string | null; kind: string | null };

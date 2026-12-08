@@ -1,11 +1,17 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { getChapters, ApiError, type NewWordDefinition, type StoryChapter } from '../../api';
+import {
+  fetchComicImage,
+  getChapters,
+  triggerComicImage,
+  ApiError,
+  type NewWordDefinition,
+  type StoryChapter,
+} from '../../api';
 import { splitChapterByNewWords } from '../../lib/chapterSegments';
-import { parseComic } from '../../lib/comicStrip';
 import { hasSeenWordColorsIntro, markWordColorsIntroSeen } from '../../lib/wordColorsIntro';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../../theme';
@@ -22,6 +28,10 @@ export default function ChapterScreen() {
   const [selectedWord, setSelectedWord] = useState<NewWordDefinition | null>(null);
   // First visit ever: explain the colored words before reading.
   const [showIntro, setShowIntro] = useState(false);
+  // Comic chapters: the strip is drawn server-side as panel images.
+  const [comicPanels, setComicPanels] = useState<string[] | null>(null);
+  const [comicStatus, setComicStatus] = useState<string | null>(null);
+  const comicTriggeredRef = useRef(false);
 
   useEffect(() => {
     getChapters()
@@ -55,6 +65,51 @@ export default function ChapterScreen() {
     void markWordColorsIntroSeen().catch(() => undefined);
   };
 
+  // Comic chapter: fetch the drawn panels, triggering the background
+  // rendering once and polling until it is ready (or failed).
+  useEffect(() => {
+    if (chapter === undefined || chapter === null || !chapter.comic) {
+      return;
+    }
+
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const poll = async () => {
+      try {
+        const result = await fetchComicImage(chapter.chapterNumber);
+        if (cancelled) {
+          return;
+        }
+        if (result.status === 200 && result.panels) {
+          setComicPanels(result.panels);
+          setComicStatus('ready');
+          return;
+        }
+        if (result.status === 202) {
+          if (!comicTriggeredRef.current) {
+            comicTriggeredRef.current = true;
+            setComicStatus('pending');
+            void triggerComicImage(chapter.chapterNumber).catch(() => undefined);
+          }
+          timer = setTimeout(poll, 3000);
+        }
+      } catch {
+        if (!cancelled) {
+          timer = setTimeout(poll, 5000);
+        }
+      }
+    };
+
+    void poll();
+    return () => {
+      cancelled = true;
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [chapter]);
+
   if (chapter === undefined) {
     return (
       <View style={styles.centered}>
@@ -72,23 +127,9 @@ export default function ChapterScreen() {
   }
 
   const segments = splitChapterByNewWords(chapter.content, chapter.newWords);
-  const comic = parseComic(chapter.comic);
-
-  // Renders one run of text with the tappable highlighted words.
-  const renderText = (text: string, keyPrefix: string) =>
-    splitChapterByNewWords(text, chapter.newWords).map((segment, index) =>
-      segment.kind === 'text' ? (
-        <Text key={`${keyPrefix}-${index}`}>{segment.text}</Text>
-      ) : (
-        <Text
-          key={`${keyPrefix}-${index}`}
-          style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
-          onPress={() => setSelectedWord(segment.entry)}
-        >
-          {segment.text}
-        </Text>
-      )
-    );
+  const isComic = chapter.comic != null;
+  // Until the first poll answers, fall back to the status from the chapters list.
+  const effectiveComicStatus = comicStatus ?? chapter.comicImageStatus ?? 'not-started';
 
   return (
     <>
@@ -100,35 +141,41 @@ export default function ChapterScreen() {
         </View>
 
         <Text style={styles.title}>{chapter.title ?? chapter.storyTitle}</Text>
-        {comic ? (
-          comic.panels.map((panel, panelIndex) => (
-            <View key={panelIndex} style={styles.panel}>
-              <Text style={styles.panelScene}>{panel.scene}</Text>
-              {panel.lines.map((line, lineIndex) => (
-                <View key={lineIndex} style={styles.bubble}>
-                  <Text style={styles.speaker}>{line.speaker}</Text>
-                  <Text style={styles.bubbleText}>{renderText(line.text, `p${panelIndex}l${lineIndex}`)}</Text>
+        {isComic && (
+          comicPanels ? (
+            <View style={styles.comicGrid}>
+              {comicPanels.map((uri, index) => (
+                <View key={index} style={styles.comicPanel}>
+                  <Image source={{ uri }} style={styles.comicPanelImage} resizeMode="cover" />
                 </View>
               ))}
             </View>
-          ))
-        ) : (
-          <Text style={styles.story}>
-            {segments.map((segment, index) =>
-              segment.kind === 'text' ? (
-                <Text key={index}>{segment.text}</Text>
-              ) : (
-                <Text
-                  key={index}
-                  style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
-                  onPress={() => setSelectedWord(segment.entry)}
-                >
-                  {segment.text}
-                </Text>
-              )
-            )}
-          </Text>
+          ) : (
+            <View style={styles.comicPending}>
+              <ActivityIndicator color={colors.green} />
+              <Text style={styles.muted}>
+                {effectiveComicStatus === 'failed' ? t('chapter.comicFailed') : t('chapter.comicLoading')}
+              </Text>
+            </View>
+          )
         )}
+        {/* The dialogue transcript (comic chapters) or the story text, with
+            the tappable highlighted words. */}
+        <Text style={styles.story}>
+          {segments.map((segment, index) =>
+            segment.kind === 'text' ? (
+              <Text key={index}>{segment.text}</Text>
+            ) : (
+              <Text
+                key={index}
+                style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
+                onPress={() => setSelectedWord(segment.entry)}
+              >
+                {segment.text}
+              </Text>
+            )
+          )}
+        </Text>
       </ScrollView>
 
       {/* First-visit explanation of the colored, tappable words. */}
@@ -214,39 +261,35 @@ const styles = StyleSheet.create({
     ...typography.reading,
     marginTop: spacing.m,
   },
-  // Comic-strip rendering: one card per panel, dialogue in bubbles.
-  panel: {
+  // Comic-strip rendering: the AI-drawn panels laid out as a 2-column
+  // grid with thick ink borders, like a printed comic page.
+  comicGrid: {
     marginTop: spacing.m,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: spacing.s,
+  },
+  comicPanel: {
+    width: '48.5%',
+    borderWidth: 3,
+    borderColor: colors.text,
+    borderRadius: radius.s,
+    overflow: 'hidden',
     backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: colors.border,
-    borderRadius: radius.l,
-    padding: spacing.m,
+  },
+  comicPanelImage: {
+    width: '100%',
+    aspectRatio: 1,
+  },
+  comicPending: {
+    marginTop: spacing.m,
+    alignItems: 'center',
     gap: spacing.s,
-  },
-  panelScene: {
-    ...typography.h2,
-    fontSize: 16,
-  },
-  bubble: {
-    alignSelf: 'flex-start',
-    maxWidth: '90%',
-    backgroundColor: colors.surfaceTint,
+    padding: spacing.l,
     borderWidth: 2,
     borderColor: colors.border,
     borderRadius: radius.l,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.m,
-  },
-  speaker: {
-    ...fontFamily(800),
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  bubbleText: {
-    ...typography.reading,
-    fontSize: 16,
-    lineHeight: 24,
   },
   // Blue = vocabulary the story introduced; green = notebook
   // vocabulary's first appearance. Colour marks the words, with a

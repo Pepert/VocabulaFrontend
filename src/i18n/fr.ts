@@ -117,6 +117,8 @@ const fr: typeof en = {
     introAi: 'bleu',
     introTap: 'est introduit par l’histoire. Touchez un mot coloré pour voir sa définition.',
     introGotIt: 'Compris',
+    comicLoading: 'Je dessine ta BD…',
+    comicFailed: 'La BD n’a pas pu être dessinée — la transcription ci-dessous contient quand même tes mots.',
   },
   settings: {
     title: 'Réglages',
