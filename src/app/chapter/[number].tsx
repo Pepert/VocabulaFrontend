@@ -87,6 +87,10 @@ export default function ChapterScreen() {
           return;
         }
         if (result.status === 202) {
+          if (result.state === 'failed') {
+            setComicStatus('failed');
+            return; // stop polling; reopening the page retries
+          }
           if (!comicTriggeredRef.current) {
             comicTriggeredRef.current = true;
             setComicStatus('pending');

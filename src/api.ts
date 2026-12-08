@@ -216,15 +216,20 @@ export async function triggerComicImage(chapterNumber: number): Promise<void> {
 }
 
 /**
- * The drawn comic panels of a chapter. 200 + panels (PNG data URLs, reading
- * order) once ready; 202 while drawing; 404 when the chapter is not a comic.
+ * The drawn comic panels of a chapter. 200 + panels (image data URLs, reading
+ * order) once ready; 202 + state ('pending' | 'failed' | 'not-started') while
+ * drawing; 404 when the chapter is not a comic.
  */
 export async function fetchComicImage(
   chapterNumber: number
-): Promise<{ status: number; panels?: string[] }> {
+): Promise<{ status: number; panels?: string[]; state?: string }> {
   const response = await apiFetch(`/api/stories/chapters/${chapterNumber}/comic-image`);
   if (response.status === 202 || response.status === 404) {
-    return { status: response.status };
+    let state: string | undefined;
+    if (response.status === 202) {
+      state = ((await response.json()) as { status?: string }).status;
+    }
+    return { status: response.status, state };
   }
   if (!response.ok) {
     throw new ApiError(response.status, `HTTP ${response.status}`);
