@@ -226,7 +226,13 @@ export type CurrentUser = {
   language?: string | null;
   /** The language the user is learning; null = not chosen yet. */
   learningLanguage?: LearningLanguageCode | null;
+  /** Preferred story genre; null = default (comedy). */
+  preferredGenre?: StoryGenre | null;
 };
+
+/** Story genres the user can pick (backend default: comedy). */
+export const GenreCodes = ['adventure', 'horror', 'comedy', 'romance'] as const;
+export type StoryGenre = (typeof GenreCodes)[number];
 
 /** Current account, including the UI language preference. */
 export async function getUser(): Promise<CurrentUser> {
@@ -251,6 +257,15 @@ export async function updateLearningLanguage(learningLanguage: LearningLanguageC
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ learningLanguage }),
+  });
+}
+
+/** Set the preferred story genre; null resets to the default (comedy). */
+export async function updatePreferredGenre(genre: StoryGenre | null): Promise<CurrentUser> {
+  return apiJson<CurrentUser>('/api/users/me/genre', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preferredGenre: genre }),
   });
 }
 

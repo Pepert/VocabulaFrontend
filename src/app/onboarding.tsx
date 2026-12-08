@@ -4,14 +4,17 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
+  GenreCodes,
   LearningLanguageCodes,
   updateLearningLanguage,
+  updatePreferredGenre,
   type LearningLanguageCode,
+  type StoryGenre,
 } from '../api';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
 
-type Step = 'language' | 'photos';
+type Step = 'language' | 'genre' | 'photos';
 
 /**
  * First-run flow for accounts that have not picked a learning language
@@ -25,12 +28,21 @@ export default function OnboardingScreen() {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>('language');
   const [choice, setChoice] = useState<LearningLanguageCode | null>(null);
+  // Comedy is the backend default, so it is preselected here.
+  const [genre, setGenre] = useState<StoryGenre>('comedy');
 
   const learningLabelKeys: Record<LearningLanguageCode, string> = {
     en: 'settings.learningEnglish',
     fr: 'settings.learningFrench',
     es: 'settings.learningSpanish',
     sv: 'settings.learningSwedish',
+  };
+
+  const genreLabelKeys: Record<StoryGenre, string> = {
+    adventure: 'genres.adventure',
+    horror: 'genres.horror',
+    comedy: 'genres.comedy',
+    romance: 'genres.romance',
   };
 
   const continueWithChoice = () => {
@@ -40,6 +52,11 @@ export default function OnboardingScreen() {
     // Best effort, like in Settings: offline keeps the local choice and
     // the next sign-in routes through here again.
     void updateLearningLanguage(choice).catch(() => undefined);
+    setStep('genre');
+  };
+
+  const continueWithGenre = () => {
+    void updatePreferredGenre(genre).catch(() => undefined);
     setStep('photos');
   };
 
@@ -70,6 +87,22 @@ export default function OnboardingScreen() {
             disabled={choice === null}
             onPress={continueWithChoice}
           />
+        </Card>
+      ) : step === 'genre' ? (
+        <Card style={styles.card}>
+          <Text style={styles.title}>{t('onboarding.genreTitle')}</Text>
+          <Text style={styles.text}>{t('onboarding.genreText')}</Text>
+          <View style={styles.options}>
+            {GenreCodes.map((code) => (
+              <OptionRow
+                key={code}
+                label={t(genreLabelKeys[code])}
+                selected={genre === code}
+                onPress={() => setGenre(code)}
+              />
+            ))}
+          </View>
+          <PrimaryButton title={t('onboarding.continue')} onPress={continueWithGenre} />
         </Card>
       ) : (
         <Card style={styles.card}>

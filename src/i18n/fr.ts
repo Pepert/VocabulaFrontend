@@ -42,6 +42,14 @@ const fr: typeof en = {
     photosText:
       'Photographiez une page de votre carnet ou d’un manuel. Vocabula y extrait le vocabulaire et les règles de grammaire, puis écrit le premier chapitre de votre histoire avec.',
     addPhotos: 'Ajouter des photos',
+    genreTitle: 'Quel genre d’histoire voulez-vous ?',
+    genreText: 'Vos chapitres sont écrits dans ce genre. Vous pouvez le changer à tout moment dans les Réglages.',
+  },
+  genres: {
+    adventure: 'Aventure',
+    horror: 'Horreur',
+    comedy: 'Comédie',
+    romance: 'Romance',
   },
   vocabulary: {
     title: 'Vocabulaire',
@@ -114,6 +122,8 @@ const fr: typeof en = {
     languageHint: 'S’applique à toute l’application, sur tous vos appareils.',
     learningLanguage: 'La langue que j’apprends',
     learningHint: 'Changez quand vous voulez. Chaque langue garde sa propre histoire et ses chapitres.',
+    genreLabel: 'Le genre de mon histoire',
+    genreHint: 'S’applique à chaque chapitre généré à partir de maintenant. Par défaut : comédie.',
     learningEnglish: 'Anglais',
     learningFrench: 'Français',
     learningSpanish: 'Espagnol',
