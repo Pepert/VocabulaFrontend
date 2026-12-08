@@ -39,6 +39,14 @@ const en = {
     photosText:
       'Photograph a page of your notebook or a textbook. Vocabula extracts the vocabulary and grammar rules it finds, then writes the first chapter of your story with them.',
     addPhotos: 'Add photos',
+    genreTitle: 'What kind of story do you want?',
+    genreText: 'Your chapters are written in this genre. You can change it anytime in Settings.',
+  },
+  genres: {
+    adventure: 'Adventure',
+    horror: 'Horror',
+    comedy: 'Comedy',
+    romance: 'Romance',
   },
   vocabulary: {
     title: 'Vocabulary',
@@ -108,6 +116,8 @@ const en = {
     languageHint: 'Applies to the whole app, on all your devices.',
     learningLanguage: 'The language I am learning',
     learningHint: 'Switch anytime. Each language keeps its own story and chapters.',
+    genreLabel: 'My story genre',
+    genreHint: 'Applies to every chapter generated from now on. Default: comedy.',
     learningEnglish: 'English',
     learningFrench: 'French',
     learningSpanish: 'Spanish',

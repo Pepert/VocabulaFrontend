@@ -4,7 +4,16 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import PrimaryButton from '../components/PrimaryButton';
-import { updateLearningLanguage, getUser, deleteAccount, LearningLanguageCodes, type LearningLanguageCode } from '../api';
+import {
+  updateLearningLanguage,
+  updatePreferredGenre,
+  getUser,
+  deleteAccount,
+  LearningLanguageCodes,
+  GenreCodes,
+  type LearningLanguageCode,
+  type StoryGenre,
+} from '../api';
 import { clearSession } from '../auth';
 import { type AppLanguage } from '../i18n';
 import { useLanguage } from '../i18n/useLanguage';
@@ -21,6 +30,7 @@ export default function SettingsScreen() {
   const { t } = useTranslation();
   const { language, setLanguage } = useLanguage();
   const [learningLanguage, setLearningLanguage] = useState<LearningLanguageCode | null | undefined>(undefined);
+  const [preferredGenre, setPreferredGenre] = useState<StoryGenre | null | undefined>(undefined);
   const [openSection, setOpenSection] = useState<'general' | 'account' | null>(null);
 
   // Refresh on every focus: the learning language can change on another
@@ -32,6 +42,7 @@ export default function SettingsScreen() {
         .then((user) => {
           if (!cancelled) {
             setLearningLanguage(user.learningLanguage ?? null);
+            setPreferredGenre(user.preferredGenre ?? null);
           }
         })
         .catch(() => {
@@ -48,6 +59,19 @@ export default function SettingsScreen() {
     // Best effort: the offline case keeps the local choice for this view.
     updateLearningLanguage(choice).catch(() => undefined);
   };
+
+  const chooseGenre = (choice: StoryGenre) => {
+    setPreferredGenre(choice);
+    updatePreferredGenre(choice).catch(() => undefined);
+  };
+
+  const genreLabelKeys: Record<StoryGenre, string> = {
+    adventure: 'genres.adventure',
+    horror: 'genres.horror',
+    comedy: 'genres.comedy',
+    romance: 'genres.romance',
+  };
+  const genreRows = GenreCodes.map((code) => ({ code, label: t(genreLabelKeys[code]) }));
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -115,6 +139,21 @@ export default function SettingsScreen() {
                   onPress={() => chooseLearningLanguage(row.code)}
                 />
               ))}
+
+              <Text style={[styles.sectionLabel, styles.groupGap]}>{t('settings.genreLabel')}</Text>
+              <Text style={styles.sectionHint}>{t('settings.genreHint')}</Text>
+              {preferredGenre === undefined ? (
+                <ActivityIndicator color={colors.green} />
+              ) : (
+                genreRows.map((row) => (
+                  <OptionRow
+                    key={row.code}
+                    label={row.label}
+                    selected={(preferredGenre ?? 'comedy') === row.code}
+                    onPress={() => chooseGenre(row.code)}
+                  />
+                ))
+              )}
             </>
           )}
         </View>
