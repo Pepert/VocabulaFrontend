@@ -40,7 +40,8 @@ export type NewWordDefinition = {
  * client redirect straight to the freshly written chapter. */
 export type GenerateChapterResult = {
   chapterNumber: number;
-  story: GeneratedStory;
+  story?: GeneratedStory | null;
+  comic?: ComicStrip | null;
 };
 
 export type GeneratedStory = {
@@ -59,10 +60,17 @@ export type StoryChapter = {
   /** Per-chapter title; absent on chapters written before it existed. */
   title?: string;
   content: string;
+  /** Serialized ComicStrip for comic chapters (null for story chapters). */
+  comic?: string | null;
   /** Words this chapter introduced, for the dotted underline. */
   newWords: NewWordDefinition[];
   createdAt: string;
 };
+
+/** A comic-strip chapter: panels rendered natively as scene + dialogue bubbles. */
+export type ComicStrip = { title: string; panels: ComicPanel[] };
+export type ComicPanel = { scene: string; lines: ComicLine[] };
+export type ComicLine = { speaker: string; text: string };
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -226,13 +234,19 @@ export type CurrentUser = {
   language?: string | null;
   /** The language the user is learning; null = not chosen yet. */
   learningLanguage?: LearningLanguageCode | null;
-  /** Preferred story genre; null = default (comedy). */
+  /** Preferred story genre for the active language; null = default (comedy). */
   preferredGenre?: StoryGenre | null;
+  /** Preferred chapter format for the active language; null = default (story). */
+  preferredFormat?: StoryFormat | null;
 };
 
 /** Story genres the user can pick (backend default: comedy). */
 export const GenreCodes = ['adventure', 'horror', 'comedy', 'romance'] as const;
 export type StoryGenre = (typeof GenreCodes)[number];
+
+/** Chapter formats the user can pick per language (backend default: story). */
+export const FormatCodes = ['story', 'comic'] as const;
+export type StoryFormat = (typeof FormatCodes)[number];
 
 /** Current account, including the UI language preference. */
 export async function getUser(): Promise<CurrentUser> {
@@ -260,12 +274,21 @@ export async function updateLearningLanguage(learningLanguage: LearningLanguageC
   });
 }
 
-/** Set the preferred story genre; null resets to the default (comedy). */
+/** Set the preferred story genre for the active language; null = default (comedy). */
 export async function updatePreferredGenre(genre: StoryGenre | null): Promise<CurrentUser> {
   return apiJson<CurrentUser>('/api/users/me/genre', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ preferredGenre: genre }),
+  });
+}
+
+/** Set the preferred chapter format for the active language; null = default (story). */
+export async function updatePreferredFormat(format: StoryFormat | null): Promise<CurrentUser> {
+  return apiJson<CurrentUser>('/api/users/me/format', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preferredFormat: format }),
   });
 }
 

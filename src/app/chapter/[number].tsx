@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { getChapters, ApiError, type NewWordDefinition, type StoryChapter } from '../../api';
 import { splitChapterByNewWords } from '../../lib/chapterSegments';
+import { parseComic } from '../../lib/comicStrip';
 import { hasSeenWordColorsIntro, markWordColorsIntroSeen } from '../../lib/wordColorsIntro';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../../theme';
@@ -71,6 +72,23 @@ export default function ChapterScreen() {
   }
 
   const segments = splitChapterByNewWords(chapter.content, chapter.newWords);
+  const comic = parseComic(chapter.comic);
+
+  // Renders one run of text with the tappable highlighted words.
+  const renderText = (text: string, keyPrefix: string) =>
+    splitChapterByNewWords(text, chapter.newWords).map((segment, index) =>
+      segment.kind === 'text' ? (
+        <Text key={`${keyPrefix}-${index}`}>{segment.text}</Text>
+      ) : (
+        <Text
+          key={`${keyPrefix}-${index}`}
+          style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
+          onPress={() => setSelectedWord(segment.entry)}
+        >
+          {segment.text}
+        </Text>
+      )
+    );
 
   return (
     <>
@@ -82,21 +100,35 @@ export default function ChapterScreen() {
         </View>
 
         <Text style={styles.title}>{chapter.title ?? chapter.storyTitle}</Text>
-        <Text style={styles.story}>
-          {segments.map((segment, index) =>
-            segment.kind === 'text' ? (
-              <Text key={index}>{segment.text}</Text>
-            ) : (
-              <Text
-                key={index}
-                style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
-                onPress={() => setSelectedWord(segment.entry)}
-              >
-                {segment.text}
-              </Text>
-            )
-          )}
-        </Text>
+        {comic ? (
+          comic.panels.map((panel, panelIndex) => (
+            <View key={panelIndex} style={styles.panel}>
+              <Text style={styles.panelScene}>{panel.scene}</Text>
+              {panel.lines.map((line, lineIndex) => (
+                <View key={lineIndex} style={styles.bubble}>
+                  <Text style={styles.speaker}>{line.speaker}</Text>
+                  <Text style={styles.bubbleText}>{renderText(line.text, `p${panelIndex}l${lineIndex}`)}</Text>
+                </View>
+              ))}
+            </View>
+          ))
+        ) : (
+          <Text style={styles.story}>
+            {segments.map((segment, index) =>
+              segment.kind === 'text' ? (
+                <Text key={index}>{segment.text}</Text>
+              ) : (
+                <Text
+                  key={index}
+                  style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
+                  onPress={() => setSelectedWord(segment.entry)}
+                >
+                  {segment.text}
+                </Text>
+              )
+            )}
+          </Text>
+        )}
       </ScrollView>
 
       {/* First-visit explanation of the colored, tappable words. */}
@@ -181,6 +213,40 @@ const styles = StyleSheet.create({
   story: {
     ...typography.reading,
     marginTop: spacing.m,
+  },
+  // Comic-strip rendering: one card per panel, dialogue in bubbles.
+  panel: {
+    marginTop: spacing.m,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius.l,
+    padding: spacing.m,
+    gap: spacing.s,
+  },
+  panelScene: {
+    ...typography.h2,
+    fontSize: 16,
+  },
+  bubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '90%',
+    backgroundColor: colors.surfaceTint,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius.l,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.m,
+  },
+  speaker: {
+    ...fontFamily(800),
+    fontSize: 12,
+    color: colors.textMuted,
+  },
+  bubbleText: {
+    ...typography.reading,
+    fontSize: 16,
+    lineHeight: 24,
   },
   // Blue = vocabulary the story introduced; green = notebook
   // vocabulary's first appearance. Colour marks the words, with a

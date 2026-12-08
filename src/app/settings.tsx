@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next';
 import PrimaryButton from '../components/PrimaryButton';
 import {
   updateLearningLanguage,
+  updatePreferredFormat,
   updatePreferredGenre,
   getUser,
   deleteAccount,
   LearningLanguageCodes,
   GenreCodes,
+  FormatCodes,
   type LearningLanguageCode,
+  type StoryFormat,
   type StoryGenre,
 } from '../api';
 import { clearSession } from '../auth';
@@ -31,6 +34,7 @@ export default function SettingsScreen() {
   const { language, setLanguage } = useLanguage();
   const [learningLanguage, setLearningLanguage] = useState<LearningLanguageCode | null | undefined>(undefined);
   const [preferredGenre, setPreferredGenre] = useState<StoryGenre | null | undefined>(undefined);
+  const [preferredFormat, setPreferredFormat] = useState<StoryFormat | null | undefined>(undefined);
   const [openSection, setOpenSection] = useState<'general' | 'account' | null>(null);
 
   // Refresh on every focus: the learning language can change on another
@@ -43,6 +47,7 @@ export default function SettingsScreen() {
           if (!cancelled) {
             setLearningLanguage(user.learningLanguage ?? null);
             setPreferredGenre(user.preferredGenre ?? null);
+            setPreferredFormat(user.preferredFormat ?? null);
           }
         })
         .catch(() => {
@@ -72,6 +77,16 @@ export default function SettingsScreen() {
     romance: 'genres.romance',
   };
   const genreRows = GenreCodes.map((code) => ({ code, label: t(genreLabelKeys[code]) }));
+
+  const chooseFormat = (choice: StoryFormat) => {
+    setPreferredFormat(choice);
+    updatePreferredFormat(choice).catch(() => undefined);
+  };
+  const formatLabelKeys: Record<StoryFormat, string> = {
+    story: 'formats.story',
+    comic: 'formats.comic',
+  };
+  const formatRows = FormatCodes.map((code) => ({ code, label: t(formatLabelKeys[code]) }));
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -151,6 +166,21 @@ export default function SettingsScreen() {
                     label={row.label}
                     selected={(preferredGenre ?? 'comedy') === row.code}
                     onPress={() => chooseGenre(row.code)}
+                  />
+                ))
+              )}
+
+              <Text style={[styles.sectionLabel, styles.groupGap]}>{t('settings.formatLabel')}</Text>
+              <Text style={styles.sectionHint}>{t('settings.formatHint')}</Text>
+              {preferredFormat === undefined ? (
+                <ActivityIndicator color={colors.green} />
+              ) : (
+                formatRows.map((row) => (
+                  <OptionRow
+                    key={row.code}
+                    label={row.label}
+                    selected={(preferredFormat ?? 'story') === row.code}
+                    onPress={() => chooseFormat(row.code)}
                   />
                 ))
               )}

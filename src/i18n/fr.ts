@@ -44,12 +44,18 @@ const fr: typeof en = {
     addPhotos: 'Ajouter des photos',
     genreTitle: 'Quel genre d’histoire voulez-vous ?',
     genreText: 'Vos chapitres sont écrits dans ce genre. Vous pouvez le changer à tout moment dans les Réglages.',
+    formatTitle: 'Histoire texte ou BD ?',
+    formatText: 'Chaque nouveau chapitre est écrit en texte ou dessiné en bande dessinée. Vous pouvez changer cela à tout moment dans les Réglages.',
   },
   genres: {
     adventure: 'Aventure',
     horror: 'Horreur',
     comedy: 'Comédie',
     romance: 'Romance',
+  },
+  formats: {
+    story: 'Histoire texte',
+    comic: 'Bande dessinée',
   },
   vocabulary: {
     title: 'Vocabulaire',
@@ -124,6 +130,8 @@ const fr: typeof en = {
     learningHint: 'Changez quand vous voulez. Chaque langue garde sa propre histoire et ses chapitres.',
     genreLabel: 'Le genre de mon histoire',
     genreHint: 'S’applique à chaque chapitre généré à partir de maintenant. Par défaut : comédie.',
+    formatLabel: 'Le format de mes chapitres',
+    formatHint: 'Texte ou bande dessinée, pour cette langue. Par défaut : histoire texte.',
     learningEnglish: 'Anglais',
     learningFrench: 'Français',
     learningSpanish: 'Espagnol',

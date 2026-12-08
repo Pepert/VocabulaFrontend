@@ -41,12 +41,18 @@ const en = {
     addPhotos: 'Add photos',
     genreTitle: 'What kind of story do you want?',
     genreText: 'Your chapters are written in this genre. You can change it anytime in Settings.',
+    formatTitle: 'Story or comic?',
+    formatText: 'Each new chapter is written as a text story or drawn as a comic strip. You can change this anytime in Settings.',
   },
   genres: {
     adventure: 'Adventure',
     horror: 'Horror',
     comedy: 'Comedy',
     romance: 'Romance',
+  },
+  formats: {
+    story: 'Text story',
+    comic: 'Comic strip',
   },
   vocabulary: {
     title: 'Vocabulary',
@@ -118,6 +124,8 @@ const en = {
     learningHint: 'Switch anytime. Each language keeps its own story and chapters.',
     genreLabel: 'My story genre',
     genreHint: 'Applies to every chapter generated from now on. Default: comedy.',
+    formatLabel: 'My chapter format',
+    formatHint: 'Text story or comic strip, for this language. Default: text story.',
     learningEnglish: 'English',
     learningFrench: 'French',
     learningSpanish: 'Spanish',
