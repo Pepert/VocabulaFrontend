@@ -250,6 +250,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap', // large device fonts: the two buttons stack instead of overflowing
     justifyContent: 'center',
     gap: spacing.s,
     marginTop: spacing.l,
