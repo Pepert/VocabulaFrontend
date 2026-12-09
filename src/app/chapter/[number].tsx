@@ -151,8 +151,19 @@ export default function ChapterScreen() {
   const isComic = chapter.comic != null;
   // Until the first poll answers, fall back to the status from the chapters list.
   const effectiveComicStatus = comicStatus ?? chapter.comicImageStatus ?? 'not-started';
+  const comic = parseComic(chapter.comic);
   // Panel narration captions shown between the images (webtoon style).
-  const captions = (parseComic(chapter.comic)?.panels ?? []).map((panel) => panel.scene);
+  const captions = (comic?.panels ?? []).map((panel) => panel.scene);
+  // First-seen speaker gets the left side, the next the right, etc. - so
+  // bubbles deterministically face their speaker.
+  const speakerSides = new Map<string, 'left' | 'right'>();
+  (comic?.panels ?? []).forEach((panel) =>
+    panel.lines.forEach((line) => {
+      if (!speakerSides.has(line.speaker)) {
+        speakerSides.set(line.speaker, speakerSides.size % 2 === 0 ? 'left' : 'right');
+      }
+    })
+  );
 
   // Renders one run of text with the tappable highlighted words.
   const renderHighlighted = (text: string, keyPrefix: string) =>
@@ -180,22 +191,47 @@ export default function ChapterScreen() {
         </View>
 
         <Text style={styles.title}>{chapter.title ?? chapter.storyTitle}</Text>
-        {isComic && (
-          comicPanels ? (
-            // Webtoon layout: full-width panels stacked with no borders or
-            // gaps, narration captions between them.
-            comicPanels.map((uri, index) => (
-              <Fragment key={index}>
-                {captions[index] ? (
-                  <Text style={styles.comicCaption}>{renderHighlighted(captions[index], `cap${index}`)}</Text>
-                ) : null}
-                <Image
-                  source={{ uri }}
-                  style={[styles.comicPanelImage, panelRatios[index] ? { aspectRatio: panelRatios[index] } : null]}
-                  resizeMode="cover"
-                />
-              </Fragment>
-            ))
+        {isComic &&
+          (comicPanels ? (
+            // Webtoon layout: full-width art panels stacked with no gaps,
+            // narration captions between them, and the exact transcript
+            // overlaid as speech bubbles (the image model draws art only).
+            comicPanels.map((uri, index) => {
+              const panel = comic?.panels[index];
+              return (
+                <Fragment key={index}>
+                  {captions[index] ? (
+                    <Text style={styles.comicCaption}>{renderHighlighted(captions[index], `cap${index}`)}</Text>
+                  ) : null}
+                  <View style={styles.panelWrap}>
+                    <Image
+                      source={{ uri }}
+                      style={[styles.comicPanelImage, panelRatios[index] ? { aspectRatio: panelRatios[index] } : null]}
+                      resizeMode="cover"
+                    />
+                    {panel?.lines.map((line, lineIndex) => {
+                      const side = speakerSides.get(line.speaker) ?? 'left';
+                      return (
+                        <View
+                          key={lineIndex}
+                          style={[
+                            styles.bubble,
+                            side === 'left' ? styles.bubbleLeft : styles.bubbleRight,
+                            { top: spacing.s + lineIndex * 84 },
+                          ]}
+                        >
+                          <Text style={styles.bubbleSpeaker}>{line.speaker}</Text>
+                          <Text style={styles.bubbleText}>{renderHighlighted(line.text, `p${index}l${lineIndex}`)}</Text>
+                          <View
+                            style={[styles.bubbleTail, side === 'left' ? styles.bubbleTailLeft : styles.bubbleTailRight]}
+                          />
+                        </View>
+                      );
+                    })}
+                  </View>
+                </Fragment>
+              );
+            })
           ) : (
             <View style={styles.comicPending}>
               <ActivityIndicator color={colors.green} />
@@ -203,25 +239,26 @@ export default function ChapterScreen() {
                 {effectiveComicStatus === 'failed' ? t('chapter.comicFailed') : t('chapter.comicLoading')}
               </Text>
             </View>
-          )
+          ))}
+        {/* Story chapters: the text with the tappable highlighted words.
+            (Comic chapters carry the same text in the bubbles above.) */}
+        {!isComic && (
+          <Text style={styles.story}>
+            {segments.map((segment, index) =>
+              segment.kind === 'text' ? (
+                <Text key={index}>{segment.text}</Text>
+              ) : (
+                <Text
+                  key={index}
+                  style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
+                  onPress={() => setSelectedWord(segment.entry)}
+                >
+                  {segment.text}
+                </Text>
+              )
+            )}
+          </Text>
         )}
-        {/* The dialogue transcript (comic chapters) or the story text, with
-            the tappable highlighted words. */}
-        <Text style={styles.story}>
-          {segments.map((segment, index) =>
-            segment.kind === 'text' ? (
-              <Text key={index}>{segment.text}</Text>
-            ) : (
-              <Text
-                key={index}
-                style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
-                onPress={() => setSelectedWord(segment.entry)}
-              >
-                {segment.text}
-              </Text>
-            )
-          )}
-        </Text>
       </ScrollView>
 
       {/* First-visit explanation of the colored, tappable words. */}
@@ -310,15 +347,55 @@ const styles = StyleSheet.create({
   // Comic-strip rendering, webtoon style: full-width panels stacked with
   // no borders or gaps so reading scrolls smoothly; each panel is preceded
   // by its narration caption.
+  panelWrap: {
+    marginTop: spacing.m,
+    position: 'relative',
+  },
   comicPanelImage: {
     width: '100%',
     aspectRatio: 1, // replaced by the measured ratio once the image is loaded
-    marginTop: spacing.m,
   },
   comicCaption: {
     ...typography.reading,
     marginTop: spacing.m,
     color: colors.textMuted,
+  },
+  // Speech bubbles overlaid on the art: the transcript is rendered by the
+  // app, so the text is always exact and the vocab words stay tappable.
+  bubble: {
+    position: 'absolute',
+    maxWidth: '62%',
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.text,
+    borderRadius: radius.l,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.s,
+  },
+  bubbleLeft: { left: spacing.s },
+  bubbleRight: { right: spacing.s },
+  bubbleTail: {
+    position: 'absolute',
+    bottom: -7,
+    width: 12,
+    height: 12,
+    backgroundColor: colors.white,
+    borderRightWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: colors.text,
+    transform: [{ rotate: '45deg' }],
+  },
+  bubbleTailLeft: { left: 18 },
+  bubbleTailRight: { right: 18 },
+  bubbleSpeaker: {
+    ...fontFamily(800),
+    fontSize: 11,
+    color: colors.textMuted,
+  },
+  bubbleText: {
+    ...typography.reading,
+    fontSize: 15,
+    lineHeight: 21,
   },
   comicPending: {
     marginTop: spacing.m,
