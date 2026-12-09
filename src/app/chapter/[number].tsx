@@ -31,6 +31,8 @@ export default function ChapterScreen() {
   const [showIntro, setShowIntro] = useState(false);
   // Comic chapters: the strip is drawn server-side as panel images.
   const [comicPanels, setComicPanels] = useState<string[] | null>(null);
+  // Real width/height ratio per panel, so nothing is cropped by a forced square.
+  const [panelRatios, setPanelRatios] = useState<number[]>([]);
   const [comicStatus, setComicStatus] = useState<string | null>(null);
   const comicTriggeredRef = useRef(false);
 
@@ -85,6 +87,20 @@ export default function ChapterScreen() {
         if (result.status === 200 && result.panels) {
           setComicPanels(result.panels);
           setComicStatus('ready');
+          // Panels are not guaranteed square: measure each one so the
+          // layout never crops the drawing left/right.
+          void Promise.all(
+            result.panels.map(
+              (uri) =>
+                new Promise<number>((resolve) => {
+                  Image.getSize(uri, (w, h) => resolve(h > 0 ? w / h : 1), () => resolve(1));
+                })
+            )
+          ).then((ratios) => {
+            if (!cancelled) {
+              setPanelRatios(ratios);
+            }
+          });
           return;
         }
         if (result.status === 202) {
@@ -173,7 +189,11 @@ export default function ChapterScreen() {
                 {captions[index] ? (
                   <Text style={styles.comicCaption}>{renderHighlighted(captions[index], `cap${index}`)}</Text>
                 ) : null}
-                <Image source={{ uri }} style={styles.comicPanelImage} resizeMode="cover" />
+                <Image
+                  source={{ uri }}
+                  style={[styles.comicPanelImage, panelRatios[index] ? { aspectRatio: panelRatios[index] } : null]}
+                  resizeMode="cover"
+                />
               </Fragment>
             ))
           ) : (
@@ -292,7 +312,7 @@ const styles = StyleSheet.create({
   // by its narration caption.
   comicPanelImage: {
     width: '100%',
-    aspectRatio: 1,
+    aspectRatio: 1, // replaced by the measured ratio once the image is loaded
     marginTop: spacing.m,
   },
   comicCaption: {
