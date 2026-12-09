@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,7 @@ import {
   type StoryChapter,
 } from '../../api';
 import { splitChapterByNewWords } from '../../lib/chapterSegments';
+import { parseComic } from '../../lib/comicStrip';
 import { hasSeenWordColorsIntro, markWordColorsIntroSeen } from '../../lib/wordColorsIntro';
 import PrimaryButton from '../../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../../theme';
@@ -134,6 +135,24 @@ export default function ChapterScreen() {
   const isComic = chapter.comic != null;
   // Until the first poll answers, fall back to the status from the chapters list.
   const effectiveComicStatus = comicStatus ?? chapter.comicImageStatus ?? 'not-started';
+  // Panel narration captions shown between the images (webtoon style).
+  const captions = (parseComic(chapter.comic)?.panels ?? []).map((panel) => panel.scene);
+
+  // Renders one run of text with the tappable highlighted words.
+  const renderHighlighted = (text: string, keyPrefix: string) =>
+    splitChapterByNewWords(text, chapter.newWords).map((segment, index) =>
+      segment.kind === 'text' ? (
+        <Text key={`${keyPrefix}-${index}`}>{segment.text}</Text>
+      ) : (
+        <Text
+          key={`${keyPrefix}-${index}`}
+          style={segment.entry.kind === 'extracted' ? styles.notebookWord : styles.aiWord}
+          onPress={() => setSelectedWord(segment.entry)}
+        >
+          {segment.text}
+        </Text>
+      )
+    );
 
   return (
     <>
@@ -147,13 +166,16 @@ export default function ChapterScreen() {
         <Text style={styles.title}>{chapter.title ?? chapter.storyTitle}</Text>
         {isComic && (
           comicPanels ? (
-            <View style={styles.comicGrid}>
-              {comicPanels.map((uri, index) => (
-                <View key={index} style={styles.comicPanel}>
-                  <Image source={{ uri }} style={styles.comicPanelImage} resizeMode="cover" />
-                </View>
-              ))}
-            </View>
+            // Webtoon layout: full-width panels stacked with no borders or
+            // gaps, narration captions between them.
+            comicPanels.map((uri, index) => (
+              <Fragment key={index}>
+                {captions[index] ? (
+                  <Text style={styles.comicCaption}>{renderHighlighted(captions[index], `cap${index}`)}</Text>
+                ) : null}
+                <Image source={{ uri }} style={styles.comicPanelImage} resizeMode="cover" />
+              </Fragment>
+            ))
           ) : (
             <View style={styles.comicPending}>
               <ActivityIndicator color={colors.green} />
@@ -265,26 +287,18 @@ const styles = StyleSheet.create({
     ...typography.reading,
     marginTop: spacing.m,
   },
-  // Comic-strip rendering: the AI-drawn panels laid out as a 2-column
-  // grid with thick ink borders, like a printed comic page.
-  comicGrid: {
-    marginTop: spacing.m,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: spacing.s,
-  },
-  comicPanel: {
-    width: '48.5%',
-    borderWidth: 3,
-    borderColor: colors.text,
-    borderRadius: radius.s,
-    overflow: 'hidden',
-    backgroundColor: colors.white,
-  },
+  // Comic-strip rendering, webtoon style: full-width panels stacked with
+  // no borders or gaps so reading scrolls smoothly; each panel is preceded
+  // by its narration caption.
   comicPanelImage: {
     width: '100%',
     aspectRatio: 1,
+    marginTop: spacing.m,
+  },
+  comicCaption: {
+    ...typography.reading,
+    marginTop: spacing.m,
+    color: colors.textMuted,
   },
   comicPending: {
     marginTop: spacing.m,
