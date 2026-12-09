@@ -4,17 +4,20 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import {
+  FormatCodes,
   GenreCodes,
   LearningLanguageCodes,
   updateLearningLanguage,
+  updatePreferredFormat,
   updatePreferredGenre,
   type LearningLanguageCode,
+  type StoryFormat,
   type StoryGenre,
 } from '../api';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { colors, fontFamily, radius, spacing, typography } from '../theme';
 
-type Step = 'language' | 'genre' | 'photos';
+type Step = 'language' | 'genre' | 'format' | 'photos';
 
 /**
  * First-run flow for accounts that have not picked a learning language
@@ -30,6 +33,8 @@ export default function OnboardingScreen() {
   const [choice, setChoice] = useState<LearningLanguageCode | null>(null);
   // Comedy is the backend default, so it is preselected here.
   const [genre, setGenre] = useState<StoryGenre>('comedy');
+  // Story is the backend default format, preselected here too.
+  const [format, setFormat] = useState<StoryFormat>('story');
 
   const learningLabelKeys: Record<LearningLanguageCode, string> = {
     en: 'settings.learningEnglish',
@@ -57,7 +62,17 @@ export default function OnboardingScreen() {
 
   const continueWithGenre = () => {
     void updatePreferredGenre(genre).catch(() => undefined);
+    setStep('format');
+  };
+
+  const continueWithFormat = () => {
+    void updatePreferredFormat(format).catch(() => undefined);
     setStep('photos');
+  };
+
+  const formatLabelKeys: Record<StoryFormat, string> = {
+    story: 'formats.story',
+    comic: 'formats.comic',
   };
 
   return (
@@ -87,6 +102,22 @@ export default function OnboardingScreen() {
             disabled={choice === null}
             onPress={continueWithChoice}
           />
+        </Card>
+      ) : step === 'format' ? (
+        <Card style={styles.card}>
+          <Text style={styles.title}>{t('onboarding.formatTitle')}</Text>
+          <Text style={styles.text}>{t('onboarding.formatText')}</Text>
+          <View style={styles.options}>
+            {FormatCodes.map((code) => (
+              <OptionRow
+                key={code}
+                label={t(formatLabelKeys[code])}
+                selected={format === code}
+                onPress={() => setFormat(code)}
+              />
+            ))}
+          </View>
+          <PrimaryButton title={t('onboarding.continue')} onPress={continueWithFormat} />
         </Card>
       ) : step === 'genre' ? (
         <Card style={styles.card}>

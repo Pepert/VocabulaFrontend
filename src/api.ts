@@ -40,7 +40,8 @@ export type NewWordDefinition = {
  * client redirect straight to the freshly written chapter. */
 export type GenerateChapterResult = {
   chapterNumber: number;
-  story: GeneratedStory;
+  story?: GeneratedStory | null;
+  comic?: ComicStrip | null;
 };
 
 export type GeneratedStory = {
@@ -59,10 +60,19 @@ export type StoryChapter = {
   /** Per-chapter title; absent on chapters written before it existed. */
   title?: string;
   content: string;
+  /** Serialized ComicStrip for comic chapters (null for story chapters). */
+  comic?: string | null;
+  /** Comic image rendering state: pending / ready / failed (comic chapters only). */
+  comicImageStatus?: string | null;
   /** Words this chapter introduced, for the dotted underline. */
   newWords: NewWordDefinition[];
   createdAt: string;
 };
+
+/** A comic-strip chapter script; the panels are drawn as real images server-side. */
+export type ComicStrip = { title: string; panels: ComicPanel[] };
+export type ComicPanel = { scene: string; lines: ComicLine[] };
+export type ComicLine = { speaker: string; text: string };
 
 export class ApiError extends Error {
   constructor(public readonly status: number, message: string) {
@@ -196,6 +206,38 @@ export async function getChapters(): Promise<{ chapters: StoryChapter[] }> {
   return apiJson<{ chapters: StoryChapter[] }>('/api/stories/chapters');
 }
 
+/** Ask the server to draw a comic chapter's panels (202, idempotent; the
+ * drawing happens in the background). */
+export async function triggerComicImage(chapterNumber: number): Promise<void> {
+  const response = await apiFetch(`/api/stories/chapters/${chapterNumber}/comic-image`, { method: 'POST' });
+  if (response.status !== 202 && !response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`);
+  }
+}
+
+/**
+ * The drawn comic panels of a chapter. 200 + panels (image data URLs, reading
+ * order) once ready; 202 + state ('pending' | 'failed' | 'not-started') while
+ * drawing; 404 when the chapter is not a comic.
+ */
+export async function fetchComicImage(
+  chapterNumber: number
+): Promise<{ status: number; panels?: string[]; state?: string }> {
+  const response = await apiFetch(`/api/stories/chapters/${chapterNumber}/comic-image`);
+  if (response.status === 202 || response.status === 404) {
+    let state: string | undefined;
+    if (response.status === 202) {
+      state = ((await response.json()) as { status?: string }).status;
+    }
+    return { status: response.status, state };
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, `HTTP ${response.status}`);
+  }
+  const body = (await response.json()) as { panels: string[] };
+  return { status: 200, panels: body.panels };
+}
+
 export type VocabularyWordEntry = { word: string; definition: string | null; kind: string | null };
 
 /** One chapter's worth of reviewable words: story-highlighted words, plus
@@ -226,13 +268,19 @@ export type CurrentUser = {
   language?: string | null;
   /** The language the user is learning; null = not chosen yet. */
   learningLanguage?: LearningLanguageCode | null;
-  /** Preferred story genre; null = default (comedy). */
+  /** Preferred story genre for the active language; null = default (comedy). */
   preferredGenre?: StoryGenre | null;
+  /** Preferred chapter format for the active language; null = default (story). */
+  preferredFormat?: StoryFormat | null;
 };
 
 /** Story genres the user can pick (backend default: comedy). */
 export const GenreCodes = ['adventure', 'horror', 'comedy', 'romance'] as const;
 export type StoryGenre = (typeof GenreCodes)[number];
+
+/** Chapter formats the user can pick per language (backend default: story). */
+export const FormatCodes = ['story', 'comic'] as const;
+export type StoryFormat = (typeof FormatCodes)[number];
 
 /** Current account, including the UI language preference. */
 export async function getUser(): Promise<CurrentUser> {
@@ -260,12 +308,21 @@ export async function updateLearningLanguage(learningLanguage: LearningLanguageC
   });
 }
 
-/** Set the preferred story genre; null resets to the default (comedy). */
+/** Set the preferred story genre for the active language; null = default (comedy). */
 export async function updatePreferredGenre(genre: StoryGenre | null): Promise<CurrentUser> {
   return apiJson<CurrentUser>('/api/users/me/genre', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ preferredGenre: genre }),
+  });
+}
+
+/** Set the preferred chapter format for the active language; null = default (story). */
+export async function updatePreferredFormat(format: StoryFormat | null): Promise<CurrentUser> {
+  return apiJson<CurrentUser>('/api/users/me/format', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ preferredFormat: format }),
   });
 }
 

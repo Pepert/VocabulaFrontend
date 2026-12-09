@@ -188,8 +188,8 @@ describe('getChapters', () => {
     });
 
     expect(result.chapterNumber).toBe(3);
-    expect(result.story.title).toBe('Tredje kapitlet');
-    expect(result.story.newWords).toEqual([{ word: 'igen', definition: 'again' }]);
+    expect(result.story?.title).toBe('Tredje kapitlet');
+    expect(result.story?.newWords).toEqual([{ word: 'igen', definition: 'again' }]);
   });
 
   it('throws ApiError with details when the request fails', async () => {
