@@ -151,8 +151,9 @@ export default function ChapterScreen() {
   const isComic = chapter.comic != null;
   // Until the first poll answers, fall back to the status from the chapters list.
   const effectiveComicStatus = comicStatus ?? chapter.comicImageStatus ?? 'not-started';
+  const comic = parseComic(chapter.comic);
   // Panel narration captions shown between the images (webtoon style).
-  const captions = (parseComic(chapter.comic)?.panels ?? []).map((panel) => panel.scene);
+  const captions = (comic?.panels ?? []).map((panel) => panel.scene);
 
   // Renders one run of text with the tappable highlighted words.
   const renderHighlighted = (text: string, keyPrefix: string) =>
@@ -180,10 +181,11 @@ export default function ChapterScreen() {
         </View>
 
         <Text style={styles.title}>{chapter.title ?? chapter.storyTitle}</Text>
-        {isComic && (
-          comicPanels ? (
-            // Webtoon layout: full-width panels stacked with no borders or
-            // gaps, narration captions between them.
+        {isComic &&
+          (comicPanels ? (
+            // Webtoon layout: full-width art panels stacked with no borders or
+            // gaps, narration captions between them. The dialogue is lettered
+            // into the art by the image model.
             comicPanels.map((uri, index) => (
               <Fragment key={index}>
                 {captions[index] ? (
@@ -203,8 +205,7 @@ export default function ChapterScreen() {
                 {effectiveComicStatus === 'failed' ? t('chapter.comicFailed') : t('chapter.comicLoading')}
               </Text>
             </View>
-          )
-        )}
+          ))}
         {/* The dialogue transcript (comic chapters) or the story text, with
             the tappable highlighted words. */}
         <Text style={styles.story}>
