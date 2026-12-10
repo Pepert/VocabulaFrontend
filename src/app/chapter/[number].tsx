@@ -240,9 +240,10 @@ export default function ChapterScreen() {
               </Text>
             </View>
           ))}
-        {/* Story chapters: the text with the tappable highlighted words.
-            (Comic chapters carry the same text in the bubbles above.) */}
-        {!isComic && (
+        {/* The text with the tappable highlighted words: always for story
+            chapters; for comic chapters while the art is not available yet
+            (above, the same text lives in the overlaid bubbles). */}
+        {(!isComic || !comicPanels) && (
           <Text style={styles.story}>
             {segments.map((segment, index) =>
               segment.kind === 'text' ? (
