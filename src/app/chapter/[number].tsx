@@ -230,7 +230,9 @@ export default function ChapterScreen() {
   return (
     <View style={styles.screen} {...panResponder.panHandlers}>
       <ScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.s }]}>
-        <PrimaryButton title={t('chapter.back')} variant="ghost" onPress={() => router.back()} />
+        {/* dismissTo (not back): swipe navigation stacks chapter screens, so
+            back() would land on the previous chapter, not the list. */}
+        <PrimaryButton title={t('chapter.back')} variant="ghost" onPress={() => router.dismissTo('/chapters')} />
 
         <View style={styles.pill}>
           <Text style={styles.pillText}>{t('chapter.pill', { number: chapter.chapterNumber })}</Text>
