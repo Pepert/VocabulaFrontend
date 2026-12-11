@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentRef, Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -134,14 +134,14 @@ export default function ChapterScreen() {
   // Prev/next chapter in reading order, for the buttons and the swipe.
   // (Hooks must run before the early returns below.)
   const adjacent = getAdjacentChapters(chapters ?? [], chapterNumber);
-  // Swipe left = next chapter, swipe right = previous chapter.
+  // Swipe left = previous chapter, swipe right = next chapter.
   const panResponder = useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_evt, gesture) =>
-          Math.abs(gesture.dx) > 40 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
+          Math.abs(gesture.dx) > 24 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
         onPanResponderRelease: (_evt, gesture) => {
-          const target = gesture.dx <= -60 ? adjacent.next : gesture.dx >= 60 ? adjacent.previous : undefined;
+          const target = gesture.dx <= -60 ? adjacent.previous : gesture.dx >= 60 ? adjacent.next : undefined;
           if (target !== undefined) {
             router.push(`/chapter/${target}`);
           }
@@ -150,6 +150,23 @@ export default function ChapterScreen() {
     // adjacent changes with the chapter; re-create so the closure is fresh.
     [adjacent.previous, adjacent.next, router]
   );
+
+  // Navigating to another chapter reuses this screen (same route, new
+  // param): reset the comic state during render (derived-state pattern) so
+  // nothing from the previous chapter bleeds into the new one, and scroll
+  // back to the top in an effect.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [resetChapter, setResetChapter] = useState(chapterNumber);
+  if (resetChapter !== chapterNumber) {
+    setResetChapter(chapterNumber);
+    setComicPanels(null);
+    setPanelRatios([]);
+    setComicStatus(null);
+  }
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    comicTriggeredRef.current = false;
+  }, [chapterNumber]);
 
   if (chapters === null) {
     return (
@@ -193,7 +210,7 @@ export default function ChapterScreen() {
 
   return (
     <View style={styles.screen} {...panResponder.panHandlers}>
-      <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.s }]}>
+      <ScrollView ref={scrollRef} style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.s }]}>
         <PrimaryButton title={t('chapter.back')} variant="ghost" onPress={() => router.back()} />
 
         <View style={styles.pill}>

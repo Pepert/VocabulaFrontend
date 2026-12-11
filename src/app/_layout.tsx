@@ -77,5 +77,12 @@ export default function RootLayout() {
     return null;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {/* The chapter page has its own horizontal swipe navigation between
+          chapters; the iOS edge pop gesture would hijack left swipes and send
+          the user back to the chapters list, so it is disabled on this screen. */}
+      <Stack.Screen name="chapter/[number]" options={{ gestureEnabled: false }} />
+    </Stack>
+  );
 }
