@@ -1,4 +1,4 @@
-import { ComponentRef, Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ComponentRef, Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -134,6 +134,25 @@ export default function ChapterScreen() {
   // Prev/next chapter in reading order, for the buttons and the swipe.
   // (Hooks must run before the early returns below.)
   const adjacent = getAdjacentChapters(chapters ?? [], chapterNumber);
+  // Chapter we arrived from, so going back to it can use router.back() -
+  // a pop reveals the screen from the LEFT, which is the expected direction
+  // for "previous chapter" (push always slides in from the right on iOS).
+  const [cameFrom, setCameFrom] = useState<number | undefined>(undefined);
+  const navigate = useCallback(
+    (target: number | undefined, isPrevious: boolean) => {
+      if (target === undefined) {
+        return;
+      }
+      const useBack = isPrevious && cameFrom === target;
+      setCameFrom(chapterNumber);
+      if (useBack) {
+        router.back();
+      } else {
+        router.push(`/chapter/${target}`);
+      }
+    },
+    [cameFrom, chapterNumber, router]
+  );
   // Swipe left = next chapter, swipe right = previous chapter (page-turn).
   const panResponder = useMemo(
     () =>
@@ -141,14 +160,14 @@ export default function ChapterScreen() {
         onMoveShouldSetPanResponder: (_evt, gesture) =>
           Math.abs(gesture.dx) > 24 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
         onPanResponderRelease: (_evt, gesture) => {
-          const target = gesture.dx <= -60 ? adjacent.next : gesture.dx >= 60 ? adjacent.previous : undefined;
-          if (target !== undefined) {
-            router.push(`/chapter/${target}`);
+          if (gesture.dx <= -60) {
+            navigate(adjacent.next, false);
+          } else if (gesture.dx >= 60) {
+            navigate(adjacent.previous, true);
           }
         },
       }),
-    // adjacent changes with the chapter; re-create so the closure is fresh.
-    [adjacent.previous, adjacent.next, router]
+    [navigate, adjacent.previous, adjacent.next]
   );
 
   // Navigating to another chapter reuses this screen (same route, new
@@ -267,14 +286,14 @@ export default function ChapterScreen() {
             title={t('chapter.previous', { number: adjacent.previous ?? chapterNumber })}
             variant="ghost"
             disabled={adjacent.previous === undefined}
-            onPress={() => router.push(`/chapter/${adjacent.previous}`)}
+            onPress={() => navigate(adjacent.previous, true)}
             style={styles.chapterNavButton}
           />
           <PrimaryButton
             title={t('chapter.next', { number: adjacent.next ?? chapterNumber })}
             variant="ghost"
             disabled={adjacent.next === undefined}
-            onPress={() => router.push(`/chapter/${adjacent.next}`)}
+            onPress={() => navigate(adjacent.next, false)}
             style={styles.chapterNavButton}
           />
         </View>
