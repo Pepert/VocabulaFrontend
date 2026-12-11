@@ -105,6 +105,8 @@ const fr: typeof en = {
   },
   chapter: {
     back: '‹ Chapitres',
+    previous: '‹ Chapitre {{number}}',
+    next: 'Chapitre {{number}} ›',
     pill: 'Chapitre {{number}}',
     notFound: 'Chapitre {{number}} introuvable.',
     close: 'Fermer',

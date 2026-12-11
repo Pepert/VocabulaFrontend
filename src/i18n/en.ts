@@ -99,6 +99,8 @@ const en = {
   },
   chapter: {
     back: '‹ Chapters',
+    previous: '‹ Chapter {{number}}',
+    next: 'Chapter {{number}} ›',
     pill: 'Chapter {{number}}',
     notFound: 'Chapter {{number}} not found.',
     close: 'Close',

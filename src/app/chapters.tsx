@@ -51,7 +51,9 @@ export default function ChaptersScreen() {
       keyExtractor={(chapter) => String(chapter.chapterNumber)}
       ListHeaderComponent={
         <View style={styles.header}>
-          <PrimaryButton title={`‹ ${t('common.home')}`} variant="ghost" onPress={() => router.back()} />
+          {/* dismissTo (not back): home can push a chapter directly (latest
+              chapter), so back() could land on a chapter page, not home. */}
+          <PrimaryButton title={`‹ ${t('common.home')}`} variant="ghost" onPress={() => router.dismissTo('/home')} />
           <Text style={styles.title}>{t('chapters.title')}</Text>
         </View>
       }
