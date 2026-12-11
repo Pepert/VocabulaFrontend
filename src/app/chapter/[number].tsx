@@ -134,14 +134,14 @@ export default function ChapterScreen() {
   // Prev/next chapter in reading order, for the buttons and the swipe.
   // (Hooks must run before the early returns below.)
   const adjacent = getAdjacentChapters(chapters ?? [], chapterNumber);
-  // Swipe left = previous chapter, swipe right = next chapter.
+  // Swipe left = next chapter, swipe right = previous chapter (page-turn).
   const panResponder = useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_evt, gesture) =>
           Math.abs(gesture.dx) > 24 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
         onPanResponderRelease: (_evt, gesture) => {
-          const target = gesture.dx <= -60 ? adjacent.previous : gesture.dx >= 60 ? adjacent.next : undefined;
+          const target = gesture.dx <= -60 ? adjacent.next : gesture.dx >= 60 ? adjacent.previous : undefined;
           if (target !== undefined) {
             router.push(`/chapter/${target}`);
           }
