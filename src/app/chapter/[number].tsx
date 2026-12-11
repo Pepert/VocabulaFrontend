@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import {
   type StoryChapter,
 } from '../../api';
 import { splitChapterByNewWords } from '../../lib/chapterSegments';
+import { getAdjacentChapters } from '../../lib/chapterNavigation';
 import { parseComic } from '../../lib/comicStrip';
 import { hasSeenWordColorsIntro, markWordColorsIntroSeen } from '../../lib/wordColorsIntro';
 import PrimaryButton from '../../components/PrimaryButton';
@@ -24,8 +25,9 @@ export default function ChapterScreen() {
   const { t } = useTranslation();
   const { number } = useLocalSearchParams<{ number: string }>();
   const chapterNumber = Number(number);
-  // undefined = still loading, null = chapter not found.
-  const [chapter, setChapter] = useState<StoryChapter | null | undefined>(undefined);
+  // null = still loading; once loaded, chapter is undefined when not found.
+  const [chapters, setChapters] = useState<StoryChapter[] | null>(null);
+  const chapter = chapters?.find((c) => c.chapterNumber === chapterNumber);
   const [selectedWord, setSelectedWord] = useState<NewWordDefinition | null>(null);
   // First visit ever: explain the colored words before reading.
   const [showIntro, setShowIntro] = useState(false);
@@ -38,15 +40,13 @@ export default function ChapterScreen() {
 
   useEffect(() => {
     getChapters()
-      .then((response) => setChapter(
-        response.chapters.find((c) => c.chapterNumber === chapterNumber) ?? null
-      ))
+      .then((response) => setChapters(response.chapters))
       .catch(async (e: unknown) => {
         if (e instanceof ApiError && e.status === 401) {
           router.replace('/');
           return;
         }
-        setChapter(null);
+        setChapters([]);
       });
   }, [chapterNumber, router]);
 
@@ -131,7 +131,27 @@ export default function ChapterScreen() {
     };
   }, [chapter]);
 
-  if (chapter === undefined) {
+  // Prev/next chapter in reading order, for the buttons and the swipe.
+  // (Hooks must run before the early returns below.)
+  const adjacent = getAdjacentChapters(chapters ?? [], chapterNumber);
+  // Swipe left = next chapter, swipe right = previous chapter.
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gesture) =>
+          Math.abs(gesture.dx) > 40 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.5,
+        onPanResponderRelease: (_evt, gesture) => {
+          const target = gesture.dx <= -60 ? adjacent.next : gesture.dx >= 60 ? adjacent.previous : undefined;
+          if (target !== undefined) {
+            router.push(`/chapter/${target}`);
+          }
+        },
+      }),
+    // adjacent changes with the chapter; re-create so the closure is fresh.
+    [adjacent.previous, adjacent.next, router]
+  );
+
+  if (chapters === null) {
     return (
       <View style={styles.centered}>
         <ActivityIndicator color={colors.green} />
@@ -139,7 +159,7 @@ export default function ChapterScreen() {
     );
   }
 
-  if (chapter === null) {
+  if (chapter === undefined) {
     return (
       <View style={styles.centered}>
         <Text style={styles.muted}>{t('chapter.notFound', { number })}</Text>
@@ -172,7 +192,7 @@ export default function ChapterScreen() {
     );
 
   return (
-    <>
+    <View style={styles.screen} {...panResponder.panHandlers}>
       <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.s }]}>
         <PrimaryButton title={t('chapter.back')} variant="ghost" onPress={() => router.back()} />
 
@@ -223,6 +243,24 @@ export default function ChapterScreen() {
             )
           )}
         </Text>
+
+        {/* Direct navigation to the neighbouring chapters (swipe works too). */}
+        <View style={styles.chapterNav}>
+          <PrimaryButton
+            title={t('chapter.previous', { number: adjacent.previous ?? chapterNumber })}
+            variant="ghost"
+            disabled={adjacent.previous === undefined}
+            onPress={() => router.push(`/chapter/${adjacent.previous}`)}
+            style={styles.chapterNavButton}
+          />
+          <PrimaryButton
+            title={t('chapter.next', { number: adjacent.next ?? chapterNumber })}
+            variant="ghost"
+            disabled={adjacent.next === undefined}
+            onPress={() => router.push(`/chapter/${adjacent.next}`)}
+            style={styles.chapterNavButton}
+          />
+        </View>
       </ScrollView>
 
       {/* First-visit explanation of the colored, tappable words. */}
@@ -266,11 +304,15 @@ export default function ChapterScreen() {
           </View>
         </Pressable>
       </Modal>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: colors.white,
+  },
   centered: {
     flex: 1,
     backgroundColor: colors.white,
@@ -307,6 +349,15 @@ const styles = StyleSheet.create({
   story: {
     ...typography.reading,
     marginTop: spacing.m,
+  },
+  // Prev/next chapter navigation at the bottom of the page.
+  chapterNav: {
+    marginTop: spacing.l,
+    flexDirection: 'row',
+    gap: spacing.s,
+  },
+  chapterNavButton: {
+    flex: 1,
   },
   // Comic-strip rendering, webtoon style: full-width panels stacked with
   // no borders or gaps so reading scrolls smoothly; each panel is preceded
