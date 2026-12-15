@@ -112,6 +112,7 @@ export default function SettingsScreen() {
     fr: 'settings.learningFrench',
     es: 'settings.learningSpanish',
     sv: 'settings.learningSwedish',
+    it: 'settings.learningItalian',
   };
 
   const learningRows: { code: LearningLanguageCode; label: string }[] = LearningLanguageCodes.map((code) => ({

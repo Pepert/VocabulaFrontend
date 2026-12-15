@@ -29,6 +29,7 @@ export default function HomeScreen() {
     fr: t('home.learningFr'),
     es: t('home.learningEs'),
     sv: t('home.learningSv'),
+    it: t('home.learningIt'),
   };
 
   // Refetch on every focus: coming back from the chapter generated for a

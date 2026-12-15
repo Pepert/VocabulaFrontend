@@ -32,6 +32,7 @@ const fr: typeof en = {
     learningFr: 'le français',
     learningEs: 'l’espagnol',
     learningSv: 'le suédois',
+    learningIt: 'l’italien',
     vocabulary: 'Vocabulaire',
   },
   onboarding: {
@@ -140,6 +141,7 @@ const fr: typeof en = {
     learningFrench: 'Français',
     learningSpanish: 'Espagnol',
     learningSwedish: 'Suédois',
+    learningItalian: 'Italien',
     dangerZone: 'Zone sensible',
     deleteAccount: 'Supprimer mon compte',
     deleteHint: 'Supprime définitivement votre compte, toutes les langues apprises, tous les mots et tous les chapitres. Action irréversible.',

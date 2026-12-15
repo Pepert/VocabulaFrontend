@@ -258,7 +258,7 @@ export async function getVocabulary(): Promise<VocabularyReview> {
 }
 
 /** Languages a user can learn (kept in sync with the backend catalogue). */
-export const LearningLanguageCodes = ['en', 'fr', 'es', 'sv'] as const;
+export const LearningLanguageCodes = ['en', 'fr', 'es', 'sv', 'it'] as const;
 export type LearningLanguageCode = (typeof LearningLanguageCodes)[number];
 
 /** The authenticated user's account record. */
