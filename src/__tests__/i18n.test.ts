@@ -115,12 +115,14 @@ describe('i18next', () => {
       fr: 'settings.learningFrench',
       es: 'settings.learningSpanish',
       sv: 'settings.learningSwedish',
+      it: 'settings.learningItalian',
       // The home sentence uses its own names (French needs articles:
       // "J'apprends l'anglais" vs the Settings row "Anglais").
       homeEn: 'home.learningEn',
       homeFr: 'home.learningFr',
       homeEs: 'home.learningEs',
       homeSv: 'home.learningSv',
+      homeIt: 'home.learningIt',
     };
     for (const key of Object.values(labelKeys)) {
       for (const lng of ['en', 'fr'] as const) {

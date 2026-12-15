@@ -29,6 +29,7 @@ const en = {
     learningFr: 'French',
     learningEs: 'Spanish',
     learningSv: 'Swedish',
+    learningIt: 'Italian',
     vocabulary: 'Vocabulary',
   },
   onboarding: {
@@ -134,6 +135,7 @@ const en = {
     learningFrench: 'French',
     learningSpanish: 'Spanish',
     learningSwedish: 'Swedish',
+    learningItalian: 'Italian',
     dangerZone: 'Danger zone',
     deleteAccount: 'Delete my account',
     deleteHint: 'Permanently deletes your account, every learned language, every word and every chapter. This cannot be undone.',

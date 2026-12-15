@@ -41,6 +41,7 @@ export default function OnboardingScreen() {
     fr: 'settings.learningFrench',
     es: 'settings.learningSpanish',
     sv: 'settings.learningSwedish',
+    it: 'settings.learningItalian',
   };
 
   const genreLabelKeys: Record<StoryGenre, string> = {
