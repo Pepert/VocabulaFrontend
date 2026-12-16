@@ -21,7 +21,8 @@ export type SignInLanguageResolution = {
  */
 export function resolveSignInLanguage(
   user: Pick<CurrentUser, 'language'> | null,
-  preSigninChoice: AppLanguage | null
+  preSigninChoice: AppLanguage | null,
+  currentLanguage: AppLanguage
 ): SignInLanguageResolution {
   if (!user) {
     return { uiLanguage: null, persistChoice: null };
@@ -33,5 +34,8 @@ export function resolveSignInLanguage(
   if (preSigninChoice) {
     return { uiLanguage: preSigninChoice, persistChoice: preSigninChoice };
   }
-  return { uiLanguage: null, persistChoice: null };
+  // New account, picker untouched: the language the app is already showing
+  // (device default or cached choice) becomes the account's default, so the
+  // backend defines words in the UI language instead of falling back to English.
+  return { uiLanguage: null, persistChoice: currentLanguage };
 }

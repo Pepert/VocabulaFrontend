@@ -36,7 +36,11 @@ export function useLanguage(): {
           }
           // The account already carries a preference: it always wins; the
           // sign-in picker choice is only persisted for new accounts.
-          const { uiLanguage, persistChoice } = resolveSignInLanguage(user, getPreSigninChoice());
+          const { uiLanguage, persistChoice } = resolveSignInLanguage(
+            user,
+            getPreSigninChoice(),
+            (i18n.language as AppLanguage) ?? 'en'
+          );
           if (uiLanguage) {
             void i18n.changeLanguage(uiLanguage);
             setLanguageState(uiLanguage);
