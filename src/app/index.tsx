@@ -8,7 +8,7 @@ import { loadSession, saveSession } from '../auth';
 import { getUser, updateUserLanguage, type CurrentUser } from '../api';
 import { routeAfterSignIn } from '../lib/onboarding';
 import { resolveSignInLanguage } from '../lib/signInLanguage';
-import i18n, { getPreSigninChoice } from '../i18n';
+import i18n, { getPreSigninChoice, type AppLanguage } from '../i18n';
 import { storeLanguage } from '../i18n/storage';
 import PrimaryButton, { Card } from '../components/PrimaryButton';
 import { useLanguage } from '../i18n/useLanguage';
@@ -29,7 +29,11 @@ function useRedirectUri(): string {
  * the default for brand-new accounts (see resolveSignInLanguage).
  */
 function applySignInLanguage(user: CurrentUser | null): void {
-  const { uiLanguage, persistChoice } = resolveSignInLanguage(user, getPreSigninChoice());
+  const { uiLanguage, persistChoice } = resolveSignInLanguage(
+    user,
+    getPreSigninChoice(),
+    (i18n.language as AppLanguage) ?? 'en'
+  );
   if (persistChoice) {
     // Best effort: the app already displays the choice; persisting it also
     // teaches the backend which language to define words in.
