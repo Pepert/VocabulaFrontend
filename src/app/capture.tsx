@@ -253,9 +253,9 @@ export default function CaptureScreen() {
               variant="ghost"
               onPress={() => pickMore('library')}
             />
-            {/* Back-up path: writes the chapter from stored vocabulary
-                instead of fresh photos. Kept below the photo pickers on
-                purpose - adding resources remains the primary flow. */}
+            {/* Light divider: the stored-vocabulary button is the back-up
+                path, visually separated from the photo (add-resources) flow. */}
+            <View style={styles.separator} />
             <PrimaryButton
               title={t('capture.createFromVocabulary')}
               variant={
@@ -450,6 +450,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 320,
     gap: spacing.m,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: spacing.xs,
   },
   errorTitle: {
     ...typography.h2,
