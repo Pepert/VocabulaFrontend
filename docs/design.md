@@ -88,13 +88,14 @@ the root layout before any screen renders.
   primary/ghost button stack (confirm in green, secondary picks in ghost).
   The selection rules (dedupe by uri, order, 10-photo cap) live in the
   pure `photoSelection` module, tested without rendering the screen.
-- "Create from my vocabulary" (`src/app/capture.tsx`, top of the pick
-  step) - a green primary button above the photo pickers that writes the
-  next chapter from the vocabulary and grammar already stored on the
-  profile, no photo needed. Until the stored counts reach the
-  server-enforced minimums (20 words, 3 grammar rules) it renders in the
-  `locked` grey but stays pressable: pressing it opens a fade-in modal
-  upsell (white card on a dimmed overlay, same shape as the settings
+- "Create from my vocabulary" (`src/app/capture.tsx`, below the photo
+  pickers on the pick step) - a back-up path that writes the next chapter
+  from the vocabulary and grammar already stored on the profile, no photo
+  needed. Adding resources stays the primary flow, so this button sits
+  under "Take a photo" / "Choose from library". Until the stored counts
+  reach the server-enforced minimums (20 words, 3 grammar rules) it renders
+  in the `locked` grey but stays pressable: pressing it opens a fade-in
+  modal upsell (white card on a dimmed overlay, same shape as the settings
   delete-confirm modal) showing the live counts ("You have 12/20 words
   and 1/3 rules"). The home entry button reads "Create a new chapter"
   and still leads to this screen.

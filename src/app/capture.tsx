@@ -247,6 +247,15 @@ export default function CaptureScreen() {
             </Card>
           )}
           <View style={styles.buttons}>
+            <PrimaryButton title={t('capture.takePhoto')} onPress={() => pickMore('camera')} />
+            <PrimaryButton
+              title={t('capture.chooseFromLibrary')}
+              variant="ghost"
+              onPress={() => pickMore('library')}
+            />
+            {/* Back-up path: writes the chapter from stored vocabulary
+                instead of fresh photos. Kept below the photo pickers on
+                purpose - adding resources remains the primary flow. */}
             <PrimaryButton
               title={t('capture.createFromVocabulary')}
               variant={
@@ -257,12 +266,6 @@ export default function CaptureScreen() {
               onPress={createFromVocabulary}
             />
             <Text style={styles.muted}>{t('capture.createFromVocabularyHint')}</Text>
-            <PrimaryButton title={t('capture.takePhoto')} onPress={() => pickMore('camera')} />
-            <PrimaryButton
-              title={t('capture.chooseFromLibrary')}
-              variant="ghost"
-              onPress={() => pickMore('library')}
-            />
           </View>
         </View>
       )}
