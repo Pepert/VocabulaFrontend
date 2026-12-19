@@ -159,7 +159,7 @@ export default function HomeScreen() {
         {learningLanguage !== null && learningLanguage !== undefined && (
           <View style={styles.actions}>
             <PrimaryButton
-              title={t('home.addResources')}
+              title={t('home.createChapter')}
               disabled={chapters === null}
               onPress={() => router.push('/capture')}
             />
