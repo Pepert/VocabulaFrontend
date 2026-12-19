@@ -44,6 +44,17 @@ export type GenerateChapterResult = {
   comic?: ComicStrip | null;
 };
 
+/** Response of GET /api/stories/chapter-eligibility: whether "create from
+ * my vocabulary" is unlocked for the active language profile, with the
+ * counts the upsell popup shows. */
+export type ChapterEligibility = {
+  vocabularyCount: number;
+  grammarCount: number;
+  minVocabulary: number;
+  minGrammar: number;
+  eligible: boolean;
+};
+
 export type GeneratedStory = {
   title: string;
   story: string;
@@ -192,9 +203,21 @@ export async function extractKnowledge(imageUris: string[], mediaType: string): 
   });
 }
 
-/** Generate the next chapter of the story from freshly extracted knowledge. */
-export async function generateChapter(knowledge: NotebookKnowledge): Promise<GenerateChapterResult> {
-  return apiJson<GenerateChapterResult>('/api/stories/generate', {
+/** Stored-knowledge readiness for "create from my vocabulary". */
+export async function getChapterEligibility(): Promise<ChapterEligibility> {
+  return apiJson<ChapterEligibility>('/api/stories/chapter-eligibility');
+}
+
+/** Generate the next chapter of the story. The default source writes it
+ * from freshly extracted knowledge; 'vocabulary' writes it from the
+ * vocabulary and grammar already stored on the profile — the server
+ * enforces the minimum-count gate and empties any extracted payload. */
+export async function generateChapter(
+  knowledge: NotebookKnowledge,
+  source: 'notebook' | 'vocabulary' = 'notebook'
+): Promise<GenerateChapterResult> {
+  const query = source === 'vocabulary' ? '?source=vocabulary' : '';
+  return apiJson<GenerateChapterResult>(`/api/stories/generate${query}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(knowledge),

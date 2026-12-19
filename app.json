@@ -3,7 +3,7 @@
     "name": "Vocabula",
     "slug": "VocabulaFrontend",
     "scheme": "vocabula",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "orientation": "portrait",
     "icon": "./assets/branding/app/icon.png",
     "userInterfaceStyle": "light",

@@ -1,11 +1,18 @@
-import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { extractKnowledge, generateChapter, ApiError } from '../api';
+import {
+  extractKnowledge,
+  generateChapter,
+  getChapterEligibility,
+  ApiError,
+  type ChapterEligibility,
+  type NotebookKnowledge,
+} from '../api';
 import {
   addPhotos,
   canAddMore,
@@ -43,6 +50,83 @@ export default function CaptureScreen() {
   const [phase, setPhase] = useState<Phase>({ step: 'pick' });
   const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
   const [ignoredCount, setIgnoredCount] = useState(0);
+  // Stored-knowledge readiness for "create from my vocabulary"; null while
+  // loading or when the request failed (the server stays the authority).
+  const [eligibility, setEligibility] = useState<ChapterEligibility | null>(null);
+  // True when the eligibility endpoint itself is missing (404): the app is
+  // running against an older backend that cannot serve this flow, so the
+  // button stays locked instead of generating from an empty payload.
+  const [eligibilityUnsupported, setEligibilityUnsupported] = useState(false);
+  const [upsellVisible, setUpsellVisible] = useState(false);
+
+  const refreshEligibility = async () => {
+    try {
+      setEligibility(await getChapterEligibility());
+      setEligibilityUnsupported(false);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) {
+        setEligibilityUnsupported(true);
+      }
+      // Other failures leave readiness unknown: the server still decides.
+    }
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    getChapterEligibility()
+      .then((response) => {
+        if (!cancelled) {
+          setEligibility(response);
+        }
+      })
+      .catch((e: unknown) => {
+        if (!cancelled && e instanceof ApiError && e.status === 404) {
+          setEligibilityUnsupported(true);
+        }
+        // Other failures leave readiness unknown: the server still decides.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // "Create from my vocabulary": no photo, no extraction — the chapter is
+  // written from the vocabulary and grammar already stored on the profile.
+  // Locked profiles get the upsell popup instead; the server re-checks the
+  // same threshold, so a stale or failed eligibility load cannot bypass it.
+  const createFromVocabulary = async () => {
+    if (eligibilityUnsupported || (eligibility !== null && !eligibility.eligible)) {
+      setUpsellVisible(true);
+      return;
+    }
+    try {
+      setPhase({ step: 'working', label: t('capture.writing') });
+      const storedOnly: NotebookKnowledge = {
+        targetLanguage: '',
+        sourceSummary: '',
+        vocabulary: [],
+        grammarPoints: [],
+        uncertainItems: [],
+      };
+      const generate = await generateChapter(storedOnly, 'vocabulary');
+      setPhase({ step: 'working', label: t('capture.opening') });
+      router.replace(`/chapter/${generate.chapterNumber}`);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        router.replace('/');
+        return;
+      }
+      if (e instanceof ApiError && e.status === 422) {
+        // Below the server-side minimum: refresh the counts, then upsell.
+        await refreshEligibility();
+        setPhase({ step: 'pick' });
+        setUpsellVisible(true);
+        return;
+      }
+      const message = e instanceof ApiError ? `${e.status}: ${e.message}` : String(e);
+      setPhase({ step: 'error', message });
+    }
+  };
 
   const pickMore = async (source: 'camera' | 'library') => {
     try {
@@ -169,6 +253,19 @@ export default function CaptureScreen() {
               variant="ghost"
               onPress={() => pickMore('library')}
             />
+            {/* Light divider: the stored-vocabulary button is the back-up
+                path, visually separated from the photo (add-resources) flow. */}
+            <View style={styles.separator} />
+            <PrimaryButton
+              title={t('capture.createFromVocabulary')}
+              variant={
+                eligibilityUnsupported || (eligibility !== null && !eligibility.eligible)
+                  ? 'locked'
+                  : 'green'
+              }
+              onPress={createFromVocabulary}
+            />
+            <Text style={styles.muted}>{t('capture.createFromVocabularyHint')}</Text>
           </View>
         </View>
       )}
@@ -237,6 +334,34 @@ export default function CaptureScreen() {
           </View>
         </View>
       )}
+
+      {/* Upsell shown when "create from my vocabulary" is pressed below the
+          stored-knowledge minimum (or the server refused with 422). */}
+      <Modal
+        visible={upsellVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setUpsellVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>{t('capture.upsellTitle')}</Text>
+            {eligibility !== null ? (
+              <Text style={styles.muted}>
+                {t('capture.upsellBody', {
+                  minVocab: eligibility.minVocabulary,
+                  minGrammar: eligibility.minGrammar,
+                  vocab: eligibility.vocabularyCount,
+                  grammar: eligibility.grammarCount,
+                })}
+              </Text>
+            ) : (
+              <Text style={styles.muted}>{t('capture.upsellBodyUnknown')}</Text>
+            )}
+            <PrimaryButton title={t('capture.upsellOk')} onPress={() => setUpsellVisible(false)} />
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -326,6 +451,11 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     gap: spacing.m,
   },
+  separator: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: spacing.xs,
+  },
   errorTitle: {
     ...typography.h2,
     color: colors.red,
@@ -335,5 +465,26 @@ const styles = StyleSheet.create({
     color: colors.red,
     textAlign: 'center',
     maxWidth: 300,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.l,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.border,
+    borderRadius: radius.l,
+    padding: spacing.l,
+    gap: spacing.m,
+  },
+  modalTitle: {
+    ...typography.h2,
+    fontSize: 17,
   },
 });

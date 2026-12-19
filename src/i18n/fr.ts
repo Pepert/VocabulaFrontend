@@ -20,7 +20,7 @@ const fr: typeof en = {
     oneChapter: 'Un chapitre écrit jusque-là. De nouvelles pages font avancer l’histoire.',
     manyChapters:
       '{{count}} chapitres écrits jusque-là. De nouvelles pages font avancer l’histoire.',
-    addResources: 'Ajouter des ressources',
+    createChapter: 'Créer un nouveau chapitre',
     chapters: 'Chapitres',
     settings: 'Réglages',
     signOut: 'Se déconnecter',
@@ -82,6 +82,19 @@ const fr: typeof en = {
     // Android screens, while these mirror the "Prendre une photo" rhythm.
     chooseFromLibrary: 'Choisir une photo',
     addFromLibrary: 'Ajouter des photos',
+    // « Créer depuis mon vocabulaire » : écrit le prochain chapitre à
+    // partir des mots et de la grammaire déjà enregistrés, sans photo.
+    // Affiché verrouillé tant que les minimums (côté serveur) ne sont pas
+    // atteints ; un appui ouvre alors la pop-up d’incitation.
+    createFromVocabulary: 'Créer depuis mon vocabulaire',
+    createFromVocabularyHint:
+      'Sans photo — écrit à partir des mots et de la grammaire que vous avez déjà appris.',
+    upsellTitle: 'Encore un petit effort',
+    upsellBody:
+      'Créer un chapitre depuis votre vocabulaire se débloque à {{minVocab}} mots et {{minGrammar}} règles de grammaire. Vous avez {{vocab}} mots et {{grammar}} règles pour l’instant — ajoutez du matériel pour les faire grandir.',
+    upsellBodyUnknown:
+      'Créer un chapitre depuis votre vocabulaire se débloque lorsque vos mots et règles de grammaire enregistrés atteignent le minimum. Ajoutez d’abord du matériel.',
+    upsellOk: 'Compris',
     reviewTitle: 'Vos pages',
     reviewHint: 'Votre prochain chapitre s’écrit à partir de ces pages.',
     photoCount: '{{count}} sur {{max}} photos',

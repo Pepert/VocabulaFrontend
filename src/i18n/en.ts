@@ -17,7 +17,7 @@ const en = {
     chapter: 'Chapter {{count}}',
     oneChapter: 'One chapter written so far. New pages keep the story going.',
     manyChapters: '{{count}} chapters written so far. New pages keep the story going.',
-    addResources: 'Add resources',
+    createChapter: 'Create a new chapter',
     chapters: 'Chapters',
     settings: 'Settings',
     signOut: 'Sign out',
@@ -77,6 +77,19 @@ const en = {
     takeAnotherPhoto: 'Take another photo',
     chooseFromLibrary: 'Choose from library',
     addFromLibrary: 'Add from library',
+    // "Create from my vocabulary": writes the next chapter from the words
+    // and grammar already stored on the profile, no photo needed. Shown
+    // locked until the stored counts reach the server-enforced minimums;
+    // pressing it while locked opens the upsell popup.
+    createFromVocabulary: 'Create from my vocabulary',
+    createFromVocabularyHint:
+      'No photo needed — written from the words and grammar you have already learned.',
+    upsellTitle: 'Almost there',
+    upsellBody:
+      'Creating a chapter from your vocabulary unlocks at {{minVocab}} words and {{minGrammar}} grammar rules. You have {{vocab}} words and {{grammar}} rules so far — add learning material to grow them.',
+    upsellBodyUnknown:
+      'Creating a chapter from your vocabulary unlocks once your stored words and grammar rules reach the minimum. Add learning material first.',
+    upsellOk: 'Got it',
     reviewTitle: 'Your pages',
     reviewHint: 'Your next chapter is written from these pages.',
     photoCount: '{{count}} of {{max}} photos',

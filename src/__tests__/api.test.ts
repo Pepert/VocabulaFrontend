@@ -5,7 +5,7 @@ import {
   loadSession,
   saveSession,
 } from '../auth';
-import { apiFetch, ApiError, deleteAccount, extractKnowledge, generateChapter, getChapters, getUser, updateLearningLanguage, updateUserLanguage } from '../api';
+import { apiFetch, ApiError, deleteAccount, extractKnowledge, generateChapter, getChapterEligibility, getChapters, getUser, updateLearningLanguage, updateUserLanguage } from '../api';
 
 jest.mock('expo-secure-store', () => ({
   __esModule: true,
@@ -200,6 +200,66 @@ describe('getChapters', () => {
 
     await expect(getChapters()).rejects.toThrow('Come back tomorrow.');
     await expect(getChapters()).rejects.toHaveProperty('status', 429);
+  });
+
+  it('posts to ?source=vocabulary when generating from stored knowledge', async () => {
+    await saveSession({ accessToken: 'token' });
+    (expoFetch as jest.Mock).mockResolvedValue(okResponse({ chapterNumber: 4 }));
+
+    const result = await generateChapter(
+      {
+        targetLanguage: '',
+        sourceSummary: '',
+        vocabulary: [],
+        grammarPoints: [],
+        uncertainItems: [],
+      },
+      'vocabulary'
+    );
+
+    expect(result.chapterNumber).toBe(4);
+    const [url] = (expoFetch as jest.Mock).mock.calls[0];
+    expect(url).toContain('/api/stories/generate?source=vocabulary');
+  });
+
+  it('posts to the plain generate path for the default notebook source', async () => {
+    await saveSession({ accessToken: 'token' });
+    (expoFetch as jest.Mock).mockResolvedValue(okResponse({ chapterNumber: 5 }));
+
+    await generateChapter({
+      targetLanguage: 'Swedish',
+      sourceSummary: 'a page',
+      vocabulary: [],
+      grammarPoints: [],
+      uncertainItems: [],
+    });
+
+    const [url] = (expoFetch as jest.Mock).mock.calls[0];
+    expect(url).toContain('/api/stories/generate');
+    expect(url).not.toContain('source=');
+  });
+});
+
+describe('getChapterEligibility', () => {
+  it('returns the stored-knowledge readiness', async () => {
+    await saveSession({ accessToken: 'token' });
+    (expoFetch as jest.Mock).mockResolvedValue(
+      okResponse({
+        vocabularyCount: 12,
+        grammarCount: 1,
+        minVocabulary: 20,
+        minGrammar: 3,
+        eligible: false,
+      })
+    );
+
+    const eligibility = await getChapterEligibility();
+
+    expect(eligibility.eligible).toBe(false);
+    expect(eligibility.vocabularyCount).toBe(12);
+    expect(eligibility.minVocabulary).toBe(20);
+    const [url] = (expoFetch as jest.Mock).mock.calls[0];
+    expect(url).toContain('/api/stories/chapter-eligibility');
   });
 });
 
